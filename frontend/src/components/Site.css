@@ -36,3 +36,14 @@
   .site-footer__cols { grid-template-columns: 1fr 1fr; }
   .site-footer { padding-bottom: 72px; } /* room for the sticky bar */
 }
+.site-header { background: #fff; border-bottom: 1px solid var(--line); }
+.site-header__row { height: 86px; }
+.site-header__logo img { height: 44px; }
+.site-header__cta { background: var(--navy); color: #fff; padding: 14px 24px; border-radius: 12px; font-size: 15px; }
+.site-header__cta:hover { background: var(--navy-dark); }
+.site-header a.site-header__cta,
+.site-header a.site-header__cta:visited,
+.site-header a.site-header__cta:hover {
+  color: #fff;
+  font-weight: 600;
+}
