@@ -47,3 +47,19 @@
   color: #fff;
   font-weight: 600;
 }
+/* Mobile menu (hamburger) */
+.site-header { position: relative; z-index: 40; }
+.site-header__burger { display: none; background: none; border: 0; color: var(--navy); padding: 6px; cursor: pointer; }
+
+@media (max-width: 760px) {
+  .site-header__row { height: 76px; gap: 12px; }
+  .site-header__burger { display: inline-flex; }
+  .site-header__cta { padding: 12px 20px; border-radius: 999px; }
+  .site-header__nav.is-open {
+    display: flex; flex-direction: column; gap: 0;
+    position: absolute; top: 100%; left: 0; right: 0;
+    background: #fff; border-bottom: 1px solid var(--line);
+    padding: 8px 24px 16px;
+  }
+  .site-header__nav.is-open a { padding: 12px 0; font-size: 16px; }
+}

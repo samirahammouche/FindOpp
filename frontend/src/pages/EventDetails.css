@@ -86,3 +86,16 @@
   .ed-sticky > div { display: grid; }
   .ed-sticky small { color: var(--muted); }
 }
+/* Figma fixes */
+.ed .ed-back { color: var(--navy); font-size: 17px; font-weight: 700; margin-top: 16px; }
+.ed .ed-badge { background: #e6eef8; color: var(--navy-dark); font-size: 14px; padding: 7px 14px; }
+.ed .ed-title { font-weight: 800; }
+
+@media (max-width: 900px) {
+  .ed .ed-title { font-size: 34px; line-height: 1.3; }
+  .ed-pills { flex-direction: column; align-items: stretch; }
+  .ed-pills li { border-radius: 12px; padding: 12px 14px; }
+  .ed-sticky .ed-btn { min-width: 150px; padding: 14px 28px; font-size: 17px; }
+}
+.ed-sticky strong { color: var(--gold); font-size: 17px; font-weight: 700; }
+.ed-sticky small { font-size: 13px; }

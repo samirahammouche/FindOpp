@@ -37,12 +37,26 @@ const money = (amount, currency) => {
   return `${Number(amount).toLocaleString('en-US')} ${currency || ''}`.trim();
 };
 
-// Title with the last word in italic serif, as in the design.
-function Title({ text }) {
+// Italic serif on the word that matches the category (as in the design),
+// otherwise on the last word.
+function Title({ text, category }) {
   const words = text.trim().split(' ');
   if (words.length < 2) return <>{text}</>;
-  const last = words.pop();
-  return <>{words.join(' ')} <em>{last}</em></>;
+  const key = (category || '').toLowerCase().replace(/s$/, '');
+  let index = key
+    ? words.findIndex((w) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '').startsWith(key))
+    : -1;
+  if (index === -1) index = words.length - 1;
+  return (
+    <>
+      {words.map((w, i) => (
+        <span key={i}>
+          {i === index ? <em>{w}</em> : w}
+          {i < words.length - 1 ? ' ' : ''}
+        </span>
+      ))}
+    </>
+  );
 }
 
 /* ---------- page ---------- */
@@ -162,7 +176,7 @@ export default function EventDetails() {
         <section className="ed-hero">
           <div className="ed-hero__text">
             <span className="ed-badge">{event.categorie.nom}</span>
-            <h1 className="ed-title"><Title text={event.titre} /></h1>
+            <h1 className="ed-title"><Title text={event.titre} category={event.categorie.nom} /></h1>
             <p className="ed-lead">{event.description}</p>
 
             <ul className="ed-pills">
