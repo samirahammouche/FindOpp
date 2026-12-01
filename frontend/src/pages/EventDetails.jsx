@@ -183,7 +183,7 @@ export default function EventDetails() {
               {event.lieu && <li><Icon name="pin" /> {event.lieu}</li>}
               {prize && <li className="ed-pill--money"><Icon name="money" /> {prize}</li>}
               {eventDates && <li><Icon name="calendar" /> {eventDates}</li>}
-              <li><Icon name="calendar" /> Deadline {fmt(event.dateLimite)}</li>
+              
             </ul>
           </div>
 
