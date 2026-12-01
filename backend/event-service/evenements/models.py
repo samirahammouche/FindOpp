@@ -39,5 +39,13 @@ class Evenement(models.Model):
         related_name='evenements',
     )
 
+    # Champs optionnels pour la page de detail (peuvent rester vides)
+    lieu = models.CharField(max_length=200, blank=True)
+    montant = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    devise = models.CharField(max_length=10, blank=True)
+    dateDebut = models.DateField(null=True, blank=True)
+    dateFin = models.DateField(null=True, blank=True)
+    lienCandidature = models.URLField(max_length=500, blank=True)
+
     def __str__(self):
         return self.titre

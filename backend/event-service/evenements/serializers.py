@@ -17,7 +17,9 @@ class EvenementSerializer(serializers.ModelSerializer):
     class Meta:
         model = Evenement
         fields = ['id', 'titre', 'description', 'image', 'dateCreation',
-                  'dateLimite', 'statut', 'organisateurId', 'categorie']
+                  'dateLimite', 'statut', 'organisateurId', 'categorie',
+                  'lieu', 'montant', 'devise', 'dateDebut', 'dateFin',
+                  'lienCandidature']
 
 class EvenementWriteSerializer(serializers.ModelSerializer):
     # ECRITURE: on envoie seulement l'id de la categorie
@@ -25,7 +27,9 @@ class EvenementWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Evenement
         fields = ['id', 'titre', 'description', 'image', 'dateCreation',
-                  'dateLimite', 'statut', 'organisateurId', 'categorie']
+                  'dateLimite', 'statut', 'organisateurId', 'categorie',
+                  'lieu', 'montant', 'devise', 'dateDebut', 'dateFin',
+                  'lienCandidature']
         # Le client NE PEUT PAS choisir ces champs
         read_only_fields = ['id', 'dateCreation', 'statut', 'organisateurId']
 
@@ -38,3 +42,10 @@ class EvenementWriteSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         # Apres creation ou modification, on repond au format lecture
         return EvenementSerializer(instance, context=self.context).data        
+    def validate(self, attrs):
+        debut = attrs.get('dateDebut', getattr(self.instance, 'dateDebut', None))
+        fin = attrs.get('dateFin', getattr(self.instance, 'dateFin', None))
+        if debut and fin and fin < debut:
+            raise serializers.ValidationError(
+                'La date de fin ne peut pas etre avant la date de debut.')
+        return attrs
