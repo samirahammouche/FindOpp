@@ -168,7 +168,7 @@ export default function EventDetails() {
 
       <main className="site-wrap">
         <nav className="ed-crumbs" aria-label="Breadcrumb">
-          <Link to="/">Home</Link> › <Link to="/">Opportunities</Link> › <span>{event.categorie.nom}</span>
+          <Link to="/">Home</Link> › <Link to="/">Opportunities</Link> › <span>{event.categorie.nom}</span> › <span>{event.titre}</span>
         </nav>
         <Link to="/" className="ed-back"><Icon name="back" size={16} /> Back to opportunities</Link>
 
@@ -197,16 +197,16 @@ export default function EventDetails() {
         <div className="ed-layout">
           <div className="ed-main">
             <section className="ed-section">
-              <h2>About this opportunity</h2>
+              <h2>About this <em>opportunity</em></h2>
               <p>{event.description}</p>
             </section>
 
             <section className="ed-section">
               <h2>How to apply</h2>
               <ol className="ed-steps">
-                <li><span>1</span><div><h3>Read the details</h3><p>Check the description and the deadline above.</p></div></li>
-                <li><span>2</span><div><h3>Go to the official website</h3><p>Use the apply button to open the organizer’s page.</p></div></li>
-                <li><span>3</span><div><h3>Submit before the deadline</h3><p>Applications close on {fmt(event.dateLimite)}.</p></div></li>
+                <li><span>01</span><div><h3>Read the details</h3><p>Check the description and the deadline above.</p></div></li>
+                <li><span>02</span><div><h3>Go to the official website</h3><p>Use the apply button to open the organizer’s page.</p></div></li>
+                <li><span>03</span><div><h3>Submit before the deadline</h3><p>Applications close on {fmt(event.dateLimite)}.</p></div></li>
               </ol>
             </section>
 
@@ -214,14 +214,15 @@ export default function EventDetails() {
               <h2>Key dates</h2>
               <ul className="ed-dates">
                 {keyDates.map((d) => (
-                  <li key={d.label}><small>{d.label}</small><strong>{d.value}</strong></li>
+                  <li key={d.label}><i className="ed-dates__dot" /><strong>{d.value}</strong><small>{d.label}</small></li>
                 ))}
               </ul>
             </section>
 
             {similar.length > 0 && (
               <section className="ed-section">
-                <h2>Similar opportunities</h2>
+                <h2>Similar <em>opportunities</em></h2>
+<p className="ed-sub">Keep exploring. Your next chapter might be right here.</p>
                 <div className="ed-cards">
                   {similar.map((s) => (
                     <Link key={s.id} to={`/events/${s.id}`} className="ed-card">
@@ -230,6 +231,10 @@ export default function EventDetails() {
                         <span className="ed-badge">{s.categorie.nom}</span>
                         <h3>{s.titre}</h3>
                         <small>Deadline {fmt(s.dateLimite)}</small>
+                          <div className="ed-card__foot">
+                            <span className="ed-card__open">Applications open</span>
+                            <span className="ed-btn ed-btn--primary ed-btn--sm">View opportunity <Icon name="arrow" size={14} /></span>
+                          </div>
                       </div>
                     </Link>
                   ))}
@@ -242,7 +247,7 @@ export default function EventDetails() {
           <aside className="ed-side">
             <div className="ed-box">
               <p className={`ed-days ${closed ? 'is-closed' : ''}`}>{daysLabel}</p>
-              <p className="ed-eyebrow">{closed ? 'APPLICATIONS CLOSED' : 'APPLICATIONS CLOSE'}</p>
+              <p className="ed-eyebrow">{closed ? 'APPLICATIONS CLOSED' : 'APPLICATION DEADLINE'}</p>
               <p className="ed-deadline">{fmt(event.dateLimite, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</p>
               <p className="ed-open">
                 <span className={`ed-dot ${closed ? 'is-closed' : ''}`} />
