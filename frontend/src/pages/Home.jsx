@@ -3,13 +3,9 @@ import { Link } from "react-router-dom";
 import brandLogo from "../assets/logo.svg";
 import heroImage from "../assets/screen.png";
 import aboutImage from "../assets/image 1.png";
-import heroDocument from "../assets/SVG.svg";
-import heroEnvelope from "../assets/SVG (1).svg";
-import heroSearch from "../assets/SVG (2).svg";
-import heroFunding from "../assets/Container.svg";
-import heroStudy from "../assets/Container (1).svg";
+import scholarshipListingImage from "../assets/scholarship-grad.jpg";
 import hackathonImage from "../assets/Vector (3).svg";
-import clubImage from "../assets/image 1.png";
+import clubImage from "../assets/Background+Border.svg";
 import scholarshipImage from "../assets/Vector (1).svg";
 import eventImage from "../assets/Vector.svg";
 import hackathonListingImage from "../assets/image 2.png";
@@ -22,13 +18,99 @@ const IMG = {
   about: aboutImage,
 };
 
-const DECORATIVE_SVGS = [
-  { src: heroDocument, name: "document" },
-  { src: heroEnvelope, name: "envelope" },
-  { src: heroSearch, name: "search" },
-  { src: heroFunding, name: "funding" },
-  { src: heroStudy, name: "study" },
+/* Decorative background icon shapes used for the falling animation layers */
+const DECOR_SHAPES = {
+  cap: (
+    <>
+      <path d="M12 4 2 9l10 5 10-5-10-5Z" />
+      <path d="M6 11.5V16c0 1.3 2.7 2.6 6 2.6s6-1.3 6-2.6v-4.5M22 9v5.5" />
+    </>
+  ),
+  coin: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 6.8v10.4M9.4 9.7c0-1.1 1.1-1.9 2.6-1.9s2.6.8 2.6 1.9-1.1 1.6-2.6 1.8-2.6.8-2.6 1.9 1.1 1.9 2.6 1.9 2.6-.8 2.6-1.9" />
+    </>
+  ),
+  envelope: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <path d="m4 7 8 6 8-6" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m15.5 15.5 4.8 4.8M19 4v3M17.5 5.5h3" />
+    </>
+  ),
+  document: (
+    <>
+      <path d="M7 3h7l5 5v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
+      <path d="M14 3v5h5M8.5 13h7M8.5 16.8h5" />
+    </>
+  ),
+};
+
+const HERO_FALLING_ICONS = [
+  { shape: "cap", left: "6%", size: 78, dur: "18s", delay: "-4s", rot: "-12deg", sway: "18px", alpha: 0.24, tone: "lilac" },
+  { shape: "document", left: "16%", size: 62, dur: "22s", delay: "-13s", rot: "8deg", sway: "-14px", alpha: 0.16, tone: "white" },
+  { shape: "coin", left: "4%", size: 70, dur: "20s", delay: "-11s", rot: "-14deg", sway: "14px", alpha: 0.2, tone: "lilac" },
+  { shape: "search", left: "26%", size: 54, dur: "25s", delay: "-17s", rot: "14deg", sway: "-16px", alpha: 0.14, tone: "white" },
+  { shape: "envelope", left: "74%", size: 60, dur: "23s", delay: "-9s", rot: "-8deg", sway: "16px", alpha: 0.18, tone: "lilac" },
+  { shape: "cap", left: "84%", size: 74, dur: "19s", delay: "-15s", rot: "10deg", sway: "-18px", alpha: 0.22, tone: "white" },
+  { shape: "envelope", left: "92%", size: 68, dur: "17s", delay: "-6s", rot: "9deg", sway: "-14px", alpha: 0.24, tone: "lilac" },
+  { shape: "document", left: "89%", size: 72, dur: "21s", delay: "-12s", rot: "-10deg", sway: "15px", alpha: 0.18, tone: "white" },
 ];
+
+const OFFER_FALLING_ICONS = [
+  { shape: "search", left: "5%", size: 68, dur: "22s", delay: "-7s", rot: "-12deg", sway: "16px", alpha: 0.13, tone: "soft" },
+  { shape: "cap", left: "14%", size: 54, dur: "26s", delay: "-18s", rot: "10deg", sway: "-12px", alpha: 0.1, tone: "soft" },
+  { shape: "envelope", left: "88%", size: 66, dur: "20s", delay: "-5s", rot: "12deg", sway: "-16px", alpha: 0.14, tone: "soft" },
+  { shape: "coin", left: "93%", size: 60, dur: "24s", delay: "-14s", rot: "-14deg", sway: "14px", alpha: 0.11, tone: "soft" },
+  { shape: "document", left: "78%", size: 52, dur: "27s", delay: "-20s", rot: "8deg", sway: "-14px", alpha: 0.09, tone: "soft" },
+];
+
+const CTA_FALLING_ICONS = [
+  { shape: "cap", left: "6%", size: 84, dur: "17s", delay: "-4s", rot: "-12deg", sway: "18px", alpha: 0.22, tone: "lilac" },
+  { shape: "coin", left: "34%", size: 74, dur: "21s", delay: "-12s", rot: "-15deg", sway: "-16px", alpha: 0.18, tone: "lilac" },
+  { shape: "search", left: "78%", size: 72, dur: "19s", delay: "-8s", rot: "14deg", sway: "14px", alpha: 0.2, tone: "white" },
+  { shape: "envelope", left: "92%", size: 76, dur: "16s", delay: "-11s", rot: "-10deg", sway: "-18px", alpha: 0.22, tone: "white" },
+  { shape: "document", left: "18%", size: 58, dur: "23s", delay: "-16s", rot: "9deg", sway: "14px", alpha: 0.14, tone: "white" },
+];
+
+function FallingDecor({ items, className = "" }) {
+  return (
+    <div className={`hm-decor ${className}`} aria-hidden="true">
+      {items.map((item, idx) => (
+        <span
+          key={`${item.shape}-${idx}`}
+          className={`hm-decor__item hm-decor__item--${item.tone}`}
+          style={{
+            "--left": item.left,
+            "--size": `${item.size}px`,
+            "--dur": item.dur,
+            "--delay": item.delay,
+            "--rot": item.rot,
+            "--sway": item.sway,
+            "--alpha": item.alpha,
+          }}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            {DECOR_SHAPES[item.shape]}
+          </svg>
+        </span>
+      ))}
+    </div>
+  );
+}
 
 /* ------------------------------------------------------------------ */
 /* Static sample data. Replace with calls to /api/events when the     */
@@ -57,11 +139,11 @@ const LISTINGS = [
     image: hackathonListingImage,
   },
   {
-    id: 2, category: "scholarship", org: "Sorbonne & Paris Foundation",
+    id: 2, category: "scholarship", org: "Sorbonne & Paris Tech Foundation",
     title: "Applied AI & Sciences Academic Excellence Grant",
     place: "Paris, France", reward: "Full Tuition + $2,000/mo", date: "Oct 20, 2025",
     open: false, levels: ["Master", "PhD"], funding: "Full tuition", region: "France",
-    image: aboutImage,
+    image: scholarshipListingImage,
   },
   {
     id: 3, category: "event", org: "Paris Research Institute",
@@ -82,20 +164,20 @@ const LISTINGS = [
 const OFFERS = [
   { image: hackathonImage, title: "Hackathons", cat: "hackathon", link: "Explore Events",
     text: "Build projects in 48-hour sprints, collaborate with multidisciplinary peers, and win grand cash prizes." },
-  { image: clubImage, title: "Student Clubs", cat: "club", link: "Explore Clubs",
+  { image: clubImage, isClubBadge: true, title: "Student Clubs", cat: "club", link: "Explore Clubs",
     text: "Find executive boards, special interest societies, and student associations across campus chapters." },
   { image: scholarshipImage, title: "Scholarships & Grants", cat: "scholarship", link: "Explore Grants",
-    text: "Access merit and financial need academic stipends, and fully-funded corporate grants." },
+    text: "Access merit and need-based financial aid, academic stipends, and foundational corporate grants." },
   { image: eventImage, title: "Events & Conferences", cat: "event", link: "Explore Internships",
     text: "Gain practical industry work experience, research fellowships, and mentorship from lead scientists." },
 ];
 
 const FEATURES = [
-  { icon: "shield", title: "Direct Access to Verified Portals",
-    text: "Skip wall-of-data job boards. Every listing is verified directly by universities and partnering companies." },
-  { icon: "bell", title: "Personalized Tracking & Alerts",
-    text: "Receive reminders for upcoming application deadlines, scholarship events, and club recruitments." },
-  { icon: "bolt", title: "One-Click Applications",
+  { icon: "shield", tone: "mint", title: "Direct Access to Verified Portals",
+    text: "Skip out-of-date job boards. Every listing is verified directly by universities and partnering companies." },
+  { icon: "bell", tone: "periwinkle", title: "Personalized Tracking & Alerts",
+    text: "Receive reminders for upcoming application deadlines, scholarship rounds, and club recruitments." },
+  { icon: "bolt", tone: "amber", title: "One-Click Applications",
     text: "Apply seamlessly with pre-filled profiles crafted for students and emerging professionals." },
 ];
 
@@ -123,6 +205,8 @@ const PATHS = {
   shield: <><path d="M12 3 4 6v6c0 4.5 3.2 7.5 8 9 4.8-1.5 8-4.5 8-9V6l-8-3Z" /><path d="m9 12 2 2 4-4" /></>,
   bell: <path d="M6 16v-5a6 6 0 1 1 12 0v5l2 2H4l2-2ZM10 21h4" />,
   bolt: <path d="M13 3 5 14h6l-1 7 8-11h-6l1-7Z" />,
+  globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>,
+  star: <path d="m12 3 2.3 5.2 5.7.6-4.2 3.8 1.2 5.6L12 15.3 7 18.2l1.2-5.6L4 8.8l5.7-.6L12 3Z" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   chevron: <path d="m6 9 6 6 6-6" />,
 };
@@ -183,7 +267,7 @@ export default function Home() {
     ...funding.map((v) => ({ label: v, remove: () => toggle(setFunding, v) })),
     ...regions.map((v) => ({ label: v, remove: () => toggle(setRegions, v) })),
   ];
-  const clearAll = () => { setLevels([]); setFunding([]); setRegions([]); };
+  const clearAll = () => { setLevels([]); setFunding([]); setRegions([]); setQuery(""); setCategory("all"); };
 
   return (
     <div className="home">
@@ -199,7 +283,7 @@ export default function Home() {
             <a href="#opportunities">Opportunities</a>
             <a href="#contact">Contact</a>
           </nav>
-          <Link to="/register" className="hm-btn hm-btn--navy">
+          <Link to="/register" className="hm-btn hm-btn--navy hm-nav__cta">
             Organizer Space <Ico n="arrow" size={13} />
           </Link>
         </div>
@@ -207,11 +291,7 @@ export default function Home() {
 
       {/* ---------- Hero ---------- */}
       <section className="hm-hero" style={{ "--img": `url(${IMG.hero})` }}>
-        <div className="hm-hero__decor" aria-hidden="true">
-          {DECORATIVE_SVGS.map(({ src, name }) => (
-            <img key={name} className={`hm-hero__detail--${name}`} src={src} alt="" />
-          ))}
-        </div>
+        <FallingDecor items={HERO_FALLING_ICONS} className="hm-hero__decor" />
         <div className="hm-wrap hm-hero__in">
           <h1>Discover Your Next <br />Opportunity</h1>
           <p>Explore top hackathons, campus clubs, exclusive scholarships, research internships, and career programs all in one unified ecosystem.</p>
@@ -250,14 +330,14 @@ export default function Home() {
       <section className="hm-about" id="about">
         <div className="hm-wrap hm-about__grid">
           <div>
-            <span className="hm-tag"><Ico n="cap" size={12} /> ABOUT FINDOPP</span>
-            <h2 className="hm-h2">We bridge the gap to <em>your future.</em></h2>
+            <span className="hm-tag hm-tag--about"><Ico n="cap" size={13} /> ABOUT FINDOPP</span>
+            <h2 className="hm-h2 hm-h2--about">We bridge the gap to <br /><em>your future.</em></h2>
             <p className="hm-lead">Life-changing opportunities, brought closer.</p>
             <p className="hm-muted">FindOpp was built on a simple premise: life-changing opportunities shouldn’t be scattered, opaque, or locked away. We bring on-campus organizations, cutting-edge hackathons, and high-impact fellowships into one seamless experience.</p>
             <ul className="hm-features">
               {FEATURES.map((f) => (
                 <li key={f.title}>
-                  <span className="hm-feat__ico"><Ico n={f.icon} size={18} /></span>
+                  <span className={`hm-feat__ico hm-feat__ico--${f.tone}`}><Ico n={f.icon} size={18} /></span>
                   <div><strong>{f.title}</strong><p>{f.text}</p></div>
                 </li>
               ))}
@@ -265,15 +345,15 @@ export default function Home() {
           </div>
 
           <div className="hm-about__media">
-            <span className="hm-orb"><Ico n="cap" size={16} /></span>
+            <span className="hm-orb" aria-hidden="true"><Ico n="globe" size={18} /></span>
             <div className="hm-about__img" style={{ backgroundImage: `url("${IMG.about}")` }} role="img" aria-label="Students studying together" />
             <div className="hm-float hm-float--top">
               <span className="hm-float__check"><Ico n="check" size={14} /></span>
-              <div><strong>98% verified</strong><small>Find out more with confidence</small></div>
+              <div><strong>98% verified</strong><small>Find your next with confidence</small></div>
             </div>
             <div className="hm-float hm-float--join">
               <span className="hm-float__ico"><Ico n="cap" size={18} /></span>
-              <div><strong>Join 45k+ Active Students</strong><small>Continuing from your partnered colleges worldwide.</small></div>
+              <div><strong>Join 45k+ Active Students</strong><small>Connecting from over 120+ partnered colleges worldwide.</small></div>
             </div>
           </div>
         </div>
@@ -281,13 +361,20 @@ export default function Home() {
 
       {/* ---------- What we offer ---------- */}
       <section className="hm-offer" id="categories">
-        <div className="hm-wrap">
+        <FallingDecor items={OFFER_FALLING_ICONS} className="hm-offer__decor" />
+        <div className="hm-wrap hm-offer__in">
           <h2 className="hm-center">What We Offer</h2>
           <p className="hm-center hm-muted">Tailored pathways for every phase of your university and post-graduate journey.</p>
           <div className="hm-offer__grid">
             {OFFERS.map((o) => (
               <article key={o.title} className="hm-offer__card">
-                <span className="hm-offer__ring"><img className="hm-offer__art" src={o.image} alt="" /></span>
+                <span className="hm-offer__ring">
+                  <img
+                    className={`hm-offer__art ${o.isClubBadge ? "hm-offer__art--club" : ""}`}
+                    src={o.image}
+                    alt=""
+                  />
+                </span>
                 <h3>{o.title}</h3>
                 <p>{o.text}</p>
                 <button type="button" className="hm-link" onClick={() => pickCategory(o.cat)}>
@@ -304,7 +391,10 @@ export default function Home() {
         <div className="hm-wrap">
           <div className="hm-latest__head">
             <div>
-              <span className="hm-tag hm-tag--plain"><Ico n="bolt" size={12} /> FIND YOUR NEXT</span>
+              <span className="hm-tag hm-tag--latest">
+                <span className="hm-tag__dot"><Ico n="cap" size={10} /></span>
+                FIND YOUR NEXT
+              </span>
               <h2 className="hm-h2">Latest <em>Opportunities</em></h2>
               <p className="hm-muted">Explore {COUNTS.all.toLocaleString()} verified hackathons, scholarships, events and student clubs.</p>
             </div>
@@ -320,18 +410,24 @@ export default function Home() {
               <button key={c.key} role="tab" aria-selected={category === c.key}
                 className={`hm-tab hm-tab--${c.key} ${category === c.key ? "is-on" : ""}`}
                 onClick={() => { setCategory(c.key); setPage(1); }}>
-                <Ico n={c.icon} size={14} /> {c.label} <b>{COUNTS[c.key].toLocaleString()}</b>
+                <span className="hm-tab__ico"><Ico n={c.icon} size={13} /></span>
+                {c.label} <b>{COUNTS[c.key].toLocaleString()}</b>
               </button>
             ))}
           </div>
 
           <div className="hm-active">
             <span>Active filters:</span>
-            {activeFilters.length === 0 && <em className="hm-muted">none</em>}
+            {levels.length === 0 && (
+              <span className="hm-pill hm-pill--default">All study levels <Ico n="chevron" size={10} /></span>
+            )}
+            {regions.length === 0 && (
+              <span className="hm-pill hm-pill--default">Worldwide <Ico n="chevron" size={10} /></span>
+            )}
             {activeFilters.map((f) => (
               <button key={f.label} className="hm-pill" onClick={f.remove}>{f.label} <Ico n="close" size={10} /></button>
             ))}
-            {activeFilters.length > 0 && <button className="hm-clear" onClick={clearAll}>Clear all</button>}
+            <button className="hm-clear" onClick={clearAll}>Clear all</button>
             <small>Archived listings · original dates retained</small>
           </div>
 
@@ -343,7 +439,7 @@ export default function Home() {
                 <p className="hm-side__label">Study level</p>
                 <div className="hm-side__chips">
                   {LEVELS.map((l) => (
-                    <button key={l} className={`hm-pill ${levels.includes(l) ? "is-on" : ""}`}
+                    <button key={l} className={`hm-pill hm-pill--study ${levels.includes(l) ? "is-on" : ""}`}
                       onClick={() => toggle(setLevels, l)}>{l}</button>
                   ))}
                 </div>
@@ -366,10 +462,10 @@ export default function Home() {
               </div>
 
               <div className="hm-alert">
-                <small>STAY ONE STEP AHEAD</small>
+                <small><Ico n="bolt" size={11} /> STAY ONE STEP AHEAD</small>
                 <h4>Create an alert</h4>
                 <p>Your next opportunity, straight to your inbox.</p>
-                <Link to="/register" className="hm-btn hm-btn--lilac">Create an alert</Link>
+                <Link to="/register" className="hm-btn hm-btn--lilac">Create an alert <Ico n="out" size={12} /></Link>
               </div>
             </aside>
 
@@ -378,15 +474,22 @@ export default function Home() {
                 {visible.length === 0 && <p className="hm-empty">No opportunities match your search yet.</p>}
                 {visible.map((l) => (
                   <article key={l.id} className={`hm-card ${l.featured ? "hm-card--featured" : ""}`}>
-                    {l.featured && <div className="hm-card__badge">★ FEATURED</div>}
+                    {l.featured && (
+                      <div className="hm-card__badge">
+                        <span className="hm-card__badge-ico"><Ico n="star" size={10} /></span>
+                        FEATURED
+                      </div>
+                    )}
                     <div className="hm-card__row">
-                      <div className="hm-card__thumb" style={{ backgroundImage: `url("${l.image}")` }} />
+                      <div className="hm-card__thumbWrap">
+                        <div className="hm-card__thumb" style={{ backgroundImage: `url("${l.image}")` }} />
+                      </div>
                       <div className="hm-card__main">
                         <div className="hm-card__top">
                           <span className={`hm-kind hm-kind--${l.category}`}>{TAG[l.category]}</span>
                           <span className="hm-org">{l.org} <Ico n="check" size={11} /></span>
                         </div>
-                        <h3>{l.title}</h3>
+                        <h3><Link to={`/events/${l.id}`} className="hm-card__titleLink">{l.title}</Link></h3>
                         <div className="hm-meta">
                           <span><Ico n="pin" size={12} /> {l.place}</span>
                           <span className="hm-meta--money"><Ico n="coin" size={12} /> {l.reward}</span>
@@ -396,13 +499,15 @@ export default function Home() {
                       <div className="hm-card__side">
                         <button className={`hm-save ${saved.includes(l.id) ? "is-on" : ""}`}
                           aria-label="Save" aria-pressed={saved.includes(l.id)}
-                          onClick={() => toggle(setSaved, l.id)}><Ico n="bookmark" size={16} /></button>
+                          onClick={() => toggle(setSaved, l.id)}><Ico n="bookmark" size={15} /></button>
                         <div className="hm-card__status">
                           {l.open
-                            ? <><strong>Applications open</strong><small>{l.date}</small></>
+                            ? <><strong>Applications open</strong><small className="hm-open-date">{l.date}</small></>
                             : <><strong className="hm-late">0 days left</strong><small>Applications closed</small></>}
                         </div>
-                        <Link to={`/events/${l.id}`} className="hm-btn hm-btn--navy">View opportunity <Ico n="out" size={12} /></Link>
+                        <Link to={`/events/${l.id}`} className="hm-btn hm-btn--navy hm-card__cta">
+                          View opportunity <Ico n="out" size={12} />
+                        </Link>
                       </div>
                     </div>
                   </article>
@@ -412,13 +517,13 @@ export default function Home() {
               <div className="hm-pager">
                 <small>Showing 1–{visible.length} of {COUNTS.all.toLocaleString()} opportunities</small>
                 <div>
-                  <button disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
+                  <button className="hm-pager__nav" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
                   {[1, 2, 3].map((n) => (
                     <button key={n} className={page === n ? "is-on" : ""} onClick={() => setPage(n)}>{n}</button>
                   ))}
                   <span>…</span>
                   <button className={page === TOTAL_PAGES ? "is-on" : ""} onClick={() => setPage(TOTAL_PAGES)}>{TOTAL_PAGES}</button>
-                  <button disabled={page === TOTAL_PAGES} onClick={() => setPage(page + 1)}>Next</button>
+                  <button className="hm-pager__nav" disabled={page === TOTAL_PAGES} onClick={() => setPage(page + 1)}>Next</button>
                 </div>
               </div>
             </div>
@@ -428,11 +533,7 @@ export default function Home() {
 
       {/* ---------- Call to action ---------- */}
       <section className="hm-cta">
-        <div className="hm-cta__decor" aria-hidden="true">
-          {DECORATIVE_SVGS.filter(({ name }) => name !== "document").map(({ src, name }) => (
-            <img key={name} className={`hm-cta__detail--${name}`} src={src} alt="" />
-          ))}
-        </div>
+        <FallingDecor items={CTA_FALLING_ICONS} className="hm-cta__decor" />
         <div className="hm-wrap">
           <h2>Make your next move count.</h2>
           <p>Your next life-changing conference keynote, inspiring hackathon, or fully-funded global scholarship is just one discovery away.</p>
@@ -460,8 +561,8 @@ export default function Home() {
           ))}
         </div>
         <div className="hm-wrap hm-footer__bar">
-          <small>© 2026 FindOpp Inc. Built for ambitious university minds.</small>
-          <small>CURATED OPPORTUNITIES WORLDWIDE · ALGERIA & GLOBAL</small>
+          <small>© 2026 FindOpp Inc. Built for ambitious university talent.</small>
+          <small>CURATED OPPORTUNITIES WORLDWIDE · ALGERIA &amp; GLOBAL</small>
         </div>
       </footer>
     </div>

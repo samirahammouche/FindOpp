@@ -1,4 +1,5 @@
 import "./SignIn.css";
+import brandLogo from "../assets/logo.svg";
 
 // Put your photo at frontend/public/images/signin-hero.jpg
 const HERO_IMAGE = "/images/signin-hero.jpg";
@@ -8,8 +9,7 @@ export default function AuthHero() {
     <aside className="si-hero" style={{ backgroundImage: `url(${HERO_IMAGE})` }}>
       <div className="si-hero__shade" />
       <div className="si-brand">
-        <span className="si-brand__mark">F</span>
-        <span className="si-brand__name">Find<strong>Opp</strong>.</span>
+        <img className="si-brand__logo" src={brandLogo} alt="FindOpp" />
       </div>
       <p className="si-hero__tag">Professional access</p>
       <span className="si-hero__badge" aria-hidden="true">

@@ -45,23 +45,12 @@
 .si-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
 }
-.si-brand__mark {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background: var(--navy);
-  font: 700 18px "Inter Tight", sans-serif;
-}
-.si-brand__name {
-  font-size: 20px;
-  font-weight: 400;
-}
-.si-brand__name strong {
-  font-weight: 700;
+.si-brand__logo {
+  display: block;
+  width: 133px;
+  height: auto;
+  filter: brightness(0) invert(1);
 }
 .si-hero__tag {
   margin: 14px 0 0;
