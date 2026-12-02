@@ -102,7 +102,7 @@ export default function SignUp() {
                 <label className="si-label" htmlFor="type">Organization type</label>
                 <select id="type" className="si-input si-select" value={form.organization_type} onChange={set("organization_type")}>
                   {ORG_TYPES.map((t) => (
-                    <option key={t} value={t.toLowerCase()}>{t}</option>
+                    <option key={t} value={t.toUpperCase()}>{t}</option>
                   ))}
                 </select>
                 <span className="si-hint">University · Company · NGO · Club</span>

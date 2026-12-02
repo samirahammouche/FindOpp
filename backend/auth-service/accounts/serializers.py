@@ -51,9 +51,15 @@ class RegisterSerializer(serializers.ModelSerializer):
             "verification_status",
         ]
         extra_kwargs = {
-            "first_name": {"write_only": True},
-            "last_name": {"write_only": True},
-        }
+         "first_name": {
+         "write_only": True,
+         "required": False,
+         },
+         "last_name": {
+         "write_only": True,
+         "required": False,
+         },
+       }
 
     def validate_email(self, value):
         if User.objects.filter(email__iexact=value).exists():
