@@ -3,6 +3,7 @@ import AuthGate from "./auth/AuthGate";
 import Layout from "./components/layout/Layout";
 import { BASE_PATH } from "./config";
 import { ToastProvider } from "./context/ToastContext";
+import "./styles/findopp.css";
 import MyPublications from "./pages/MyPublications";
 import NotFound from "./pages/NotFound";
 import Overview from "./pages/Overview";
@@ -11,11 +12,14 @@ import ProfileEdit from "./pages/ProfileEdit";
 import PublicationForm from "./pages/PublicationForm";
 
 /**
- * The whole organizer space. Mount it in a router under /organizer:
+ * The whole organizer space, a folder of the team's frontend (src/organizer).
+ * Mount it in the router of the app, under /organizer:
+ *     import OrganizerApp from "./organizer/OrganizerApp";
  *     <Route path="/organizer/*" element={<OrganizerApp />} />
  */
 export default function OrganizerApp() {
   return (
+    <div className="organizer-root">
     <ToastProvider>
       <AuthGate>
         <Routes>
@@ -32,5 +36,6 @@ export default function OrganizerApp() {
         </Routes>
       </AuthGate>
     </ToastProvider>
+    </div>
   );
 }

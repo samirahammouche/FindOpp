@@ -29,15 +29,16 @@
   --serif: "Instrument Serif", Georgia, serif;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { -webkit-text-size-adjust: 100%; }
-body { font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
-       background: var(--cream); line-height: 1.5; font-size: 15px; }
-a { color: var(--blue); text-decoration: none; }
-a:hover { text-decoration: underline; }
-img { display: block; max-width: 100%; }
-button, input, select, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid rgba(184, 169, 232, .8); outline-offset: 2px; border-radius: 8px; }
+/* Everything below is scoped to .organizer-root, so the rest of the app is not affected. */
+.organizer-root, .organizer-root * { box-sizing: border-box; }
+.organizer-root * { margin: 0; padding: 0; }
+.organizer-root { min-height: 100vh; font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
+       background: var(--cream); line-height: 1.5; font-size: 15px; -webkit-text-size-adjust: 100%; }
+.organizer-root a { color: var(--blue); text-decoration: none; }
+.organizer-root a:hover { text-decoration: underline; }
+.organizer-root img { display: block; max-width: 100%; }
+.organizer-root button, .organizer-root input, .organizer-root select, .organizer-root textarea { font: inherit; color: inherit; }
+.organizer-root :focus-visible { outline: 3px solid rgba(184, 169, 232, .8); outline-offset: 2px; border-radius: 8px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 /* ---------- typography ---------- */
@@ -155,7 +156,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .filters { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 12px; margin-bottom: 18px; }
 .filters input, .filters select { height: 46px; border: 0; border-radius: 12px; background-color: var(--white);
                                   padding: 0 16px; box-shadow: var(--shadow); }
-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231E4E8C' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+.organizer-root select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231E4E8C' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
          background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px !important; }
 
 /* table */
