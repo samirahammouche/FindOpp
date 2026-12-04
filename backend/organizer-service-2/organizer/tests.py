@@ -58,6 +58,10 @@ class OrganizerSpaceTests(TestCase):
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token(1, role='student')}")
         self.assertEqual(self.client.get("/api/organizer/profile/").status_code, 403)
 
+    def test_uppercase_auth_service_organizer_role_is_allowed(self):
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token(1, role='ORGANIZER')}")
+        self.assertEqual(self.client.get("/api/organizer/profile/").status_code, 200)
+
     # ---------- profile / settings
     def test_profile_comes_from_create_account(self):
         response = APIClient().post("/api/internal/organizers/", {
@@ -76,6 +80,25 @@ class OrganizerSpaceTests(TestCase):
         self.org.refresh_from_db()
         self.assertEqual(self.org.city, "Oran")
         self.assertEqual(self.org.verification_status, "pending")
+
+    def test_internal_service_can_update_organization_verification_status(self):
+        response = APIClient().patch(
+            "/api/internal/organizers/1/status/",
+            {"status": "verified"},
+            format="json",
+            **INTERNAL,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.org.refresh_from_db()
+        self.assertEqual(self.org.verification_status, "verified")
+
+    def test_organization_status_endpoint_requires_internal_key(self):
+        response = APIClient().patch(
+            "/api/internal/organizers/1/status/",
+            {"status": "verified"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 403)
 
     def test_settings_toggle_notifications(self):
         response = self.client.patch("/api/organizer/settings/", {"notify_status_changes": False}, format="json")

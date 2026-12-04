@@ -10,6 +10,7 @@ from organizer.permissions import IsInternalService
 from organizer.serializers import (
     OrganizationRegistrationSerializer,
     OrganizationSerializer,
+    OrganizationVerificationStatusSerializer,
     PublicationSerializer,
     StatusUpdateSerializer,
 )
@@ -34,6 +35,19 @@ class InternalOrganizationViewSet(mixins.CreateModelMixin, viewsets.GenericViewS
         organization, created = services.register_organization(serializer.validated_data)
         return Response(OrganizationSerializer(organization).data,
                         status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+
+
+@api_view(["PATCH"])
+@authentication_classes([])
+@permission_classes([IsInternalService])
+def internal_organization_status(request, user_id):
+    """PATCH /api/internal/organizers/{user_id}/status/ with a verification status."""
+    organization = get_object_or_404(Organization, user_id=user_id)
+    serializer = OrganizationVerificationStatusSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    organization.verification_status = serializer.validated_data["status"]
+    organization.save(update_fields=["verification_status", "updated_at"])
+    return Response(OrganizationSerializer(organization).data)
 
 
 @api_view(["POST"])

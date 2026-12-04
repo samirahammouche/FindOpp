@@ -13,7 +13,7 @@ export default function SignUp() {
   const fileRef = useRef(null);
   const [form, setForm] = useState({
     organization_name: "",
-    organization_type: "company",
+    organization_type: "COMPANY",
     city: "",
     website: "",
     email: "",

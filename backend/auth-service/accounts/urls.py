@@ -1,15 +1,19 @@
 
 from django.urls import path
 from .views import (
-    OrganizerOnlyView,
-    RegisterView,
-    LoginView,
-    MeView,
-    RefreshTokenView,
-    LogoutView,
+    AdminOnlyView,
     ChangePasswordView,
+    LoginView,
+    LogoutView,
+    MeView,
+    OrganizerDetailView,
+    OrganizerListView,
+    OrganizerOnlyView,
+    OrganizerStatusUpdateView,
+    PublicOrganizerDetailView,
+    RefreshTokenView,
+    RegisterView,
 )
-from .views import AdminOnlyView, OrganizerOnlyView
 
 urlpatterns = [
     path("register/", RegisterView.as_view(), name="register"),
@@ -21,6 +25,22 @@ urlpatterns = [
         "password/change/",
         ChangePasswordView.as_view(),
         name="change-password"
+    ),
+    path("organizers/", OrganizerListView.as_view(), name="organizer-list"),
+    path(
+        "organizers/<int:organizer_id>/",
+        OrganizerDetailView.as_view(),
+        name="organizer-detail",
+    ),
+    path(
+        "organizers/<int:organizer_id>/status/",
+        OrganizerStatusUpdateView.as_view(),
+        name="organizer-status",
+    ),
+    path(
+        "organizers/public/<int:organizer_id>/",
+        PublicOrganizerDetailView.as_view(),
+        name="organizer-public-detail",
     ),
     path("admin-only/", AdminOnlyView.as_view(), name="admin-only"),
     path("organizer-only/", OrganizerOnlyView.as_view(), name="organizer-only"),
