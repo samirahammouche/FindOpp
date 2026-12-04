@@ -8,6 +8,7 @@ import OrganizerDashboard from "./pages/organizer/Dashboard";
 import AdminDashboard from "./pages/admin/Dashboard";
 import EventDetails from './pages/EventDetails';
 import NotFound from './pages/NotFound';
+import OrganizerApp from "./organizer/OrganizerApp";
 
 export default function App() {
   return (
@@ -17,7 +18,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<SignIn />} />
           <Route path="/register" element={<SignUp />} />
-          <Route path="/organizer" element={<ProtectedRoute role="organizer"><OrganizerDashboard /></ProtectedRoute>} />
+          <Route path="/organizer/*" element={<OrganizerApp />} />
           <Route path="/admin" element={<ProtectedRoute role="admin"><AdminDashboard /></ProtectedRoute>} />
           <Route path="/events/:id" element={<EventDetails />} />
           <Route path="*" element={<NotFound />} />
