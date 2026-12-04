@@ -55,8 +55,11 @@ function matchesSearch(item, query) {
 export default function AdminLayout() {
   useFitScale(1440)
   
-  const { signOut } = useAuth()
-  const [user] = useState(() => api.getCurrentUser())
+  const { user: authUser, signOut } = useAuth()
+  const user = {
+    name: authUser?.email ? authUser.email.split('@')[0] : 'Admin',
+    role: 'Administrator',
+  }
   const snapshot = useMemo(() => api.getAdminSnapshot(), [])
   const [organizers, setOrganizers] = useState(snapshot.organizers)
   const [publications, setPublications] = useState(snapshot.publications)
@@ -229,7 +232,7 @@ export default function AdminLayout() {
 
         <div className="sidebar-profile">
           <span className="sidebar-avatar" aria-hidden="true">
-            {user.name[0]}
+             {user.name[0].toUpperCase()}
           </span>
           <div className="sidebar-profile__text">
           <strong>{user.name}</strong>

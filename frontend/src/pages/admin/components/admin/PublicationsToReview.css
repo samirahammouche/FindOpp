@@ -1,6 +1,7 @@
 .review-section {
   position: relative;
-  height: 1060px;
+  height: auto;
+  padding-bottom: 31px;
 }
 
 .review-section__title {
@@ -60,12 +61,14 @@
 }
 
 .review-table {
-  position: absolute;
-  top: 295px;
-  right: 32px;
-  left: 32px;
-  height: 734px;
-  padding: 16px;
+  position: relative;
+  top: auto;
+  right: auto;
+  left: auto;
+  height: auto;
+  min-height: 734px;
+  margin: 295px 32px 0;
+  padding: 16px 16px 56px;
   container-type: inline-size;
 }
 

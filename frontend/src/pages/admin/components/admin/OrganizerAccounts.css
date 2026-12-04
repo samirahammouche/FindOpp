@@ -1,6 +1,7 @@
 .accounts-section {
   position: relative;
-  height: 730px;
+  height: auto;
+  padding-bottom: 67px;
 }
 
 .accounts-section__title {
@@ -31,11 +32,13 @@
 }
 
 .accounts-table {
-  position: absolute;
-  top: 247px;
-  right: 32px;
-  left: 32px;
-  height: 416px;
+  position: relative;
+  top: auto;
+  right: auto;
+  left: auto;
+  height: auto;
+  min-height: 416px;
+  margin: 247px 32px 0;
   padding: 16px;
   container-type: inline-size;
 }

@@ -12,6 +12,7 @@
   height: auto;
   margin: 25px 32px 0;
   padding: 24px 24px 12px;
+  container-type: inline-size;
 }
 
 .all-publications-card__title {
