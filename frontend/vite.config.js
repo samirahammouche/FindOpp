@@ -9,7 +9,8 @@ export default defineConfig({
       "/api/auth":       "http://127.0.0.1:8001",
       "/api/admin":      "http://127.0.0.1:8002",
       "/api/events":     "http://127.0.0.1:8003",
-      "/api/organizers": "http://127.0.0.1:8004",
+      "/api/organizer":  "http://127.0.0.1:8004",
+      "/organizer-media": "http://127.0.0.1:8004",
     },
   },
 });
