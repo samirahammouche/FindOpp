@@ -43,6 +43,7 @@ class JournalActivite(models.Model):
     # Choices for the action field to prevent typos and keep data clean
     ACTION_CHOICES = (
         ('VALIDATE_ORGANIZER', 'Validate Organizer'),
+        ('REJECT_ORGANIZER', 'Reject Organizer'),
         ('SUSPEND_ORGANIZER', 'Suspend Organizer'),
         ('REACTIVATE_ORGANIZER', 'Reactivate Organizer'),
         ('APPROVE_EVENT', 'Approve Event'),

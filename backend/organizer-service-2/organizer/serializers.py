@@ -163,6 +163,12 @@ class StatusUpdateSerializer(serializers.Serializer):
         return data
 
 
+class OrganizationVerificationStatusSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(
+        choices=Organization.Verification.values,
+    )
+
+
 class TrackSerializer(serializers.Serializer):
     """Event sent by the public site when a student views or saves a publication."""
 

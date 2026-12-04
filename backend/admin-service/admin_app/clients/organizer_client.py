@@ -4,26 +4,56 @@ from requests.exceptions import RequestException
 
 class OrganizerClient:
     def __init__(self):
-        # We pull the URL from our .env file
-        self.base_url = os.getenv('ORGANIZER_SERVICE_URL', 'http://127.0.0.1:8001')
-        self.timeout = 5  # 5 seconds timeout (Best practice!)
+        self.auth_service_url = os.getenv(
+            "AUTH_SERVICE_URL",
+            "http://127.0.0.1:8001",
+        ).rstrip("/")
+        self.organizer_service_url = os.getenv(
+            "ORGANIZER_SERVICE_URL",
+            "http://127.0.0.1:8004",
+        ).rstrip("/")
+        self.internal_api_key = os.getenv("INTERNAL_API_KEY", "")
+        self.timeout = 5
 
     def update_organizer_status(self, organizer_id, new_status):
-        """
-        Calls the Organizer Service to validate or suspend an account.
-        """
-        url = f"{self.base_url}/api/organizers/{organizer_id}/status/"
+        """Update auth access and synchronize the organizer profile's verification."""
+        if not self.internal_api_key:
+            return False, "INTERNAL_API_KEY is not configured."
+
+        auth_url = (
+            f"{self.auth_service_url}/api/auth/organizers/"
+            f"{organizer_id}/status/"
+        )
         payload = {"status": new_status}
-        
+        headers = {"X-Internal-Key": self.internal_api_key}
+
         try:
-            # We send a PATCH request (because we are updating a status)
-            response = requests.patch(url, json=payload, timeout=self.timeout)
-            
-            # If the response is a 4xx or 5xx error, raise an exception
+            response = requests.patch(
+                auth_url,
+                json=payload,
+                headers=headers,
+                timeout=self.timeout,
+            )
             response.raise_for_status()
-            
-            return True, response.json()
-            
-        except RequestException as e:
-            # In Phase 6, we will handle this properly. For now, we just return the error.
-            return False, str(e)
+            account = response.json()
+
+            verification_status = account.get("verification_status")
+            profile_status = {
+                "PENDING": "pending",
+                "APPROVED": "verified",
+                "REJECTED": "rejected",
+            }.get(verification_status)
+            if profile_status:
+                profile_response = requests.patch(
+                    f"{self.organizer_service_url}/api/internal/organizers/"
+                    f"{organizer_id}/status/",
+                    json={"status": profile_status},
+                    headers=headers,
+                    timeout=self.timeout,
+                )
+                profile_response.raise_for_status()
+                return True, profile_response.json()
+
+            return True, account
+        except RequestException as error:
+            return False, str(error)

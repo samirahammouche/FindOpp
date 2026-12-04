@@ -2,7 +2,7 @@ from django.shortcuts import render
 
 # Create your views here.
 from rest_framework import viewsets, mixins
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from .models import Admin, JournalActivite
 from .serializers import AdminSerializer, JournalActiviteSerializer
 
@@ -34,9 +34,11 @@ from rest_framework import status
 from .services.moderation_service import ModerationService
 
 class ApproveEventView(APIView):
+    permission_classes = [IsAdminUser]
+
     def post(self, request, event_id):
-        # 1. Initialize the service with the logged-in admin
-        service = ModerationService(admin_user=request.user)
+        token = str(request.auth) if request.auth is not None else None
+        service = ModerationService(admin_user=request.user, admin_token=token)
         
         # 2. Call the business logic
         success, message = service.approve_event(event_id)
@@ -48,8 +50,11 @@ class ApproveEventView(APIView):
             return Response({"error": message}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
 class RejectEventView(APIView):
+    permission_classes = [IsAdminUser]
+
     def post(self, request, event_id):
-        service = ModerationService(admin_user=request.user)
+        token = str(request.auth) if request.auth is not None else None
+        service = ModerationService(admin_user=request.user, admin_token=token)
         success, message = service.reject_event(event_id)
         
         if success:
@@ -58,6 +63,8 @@ class RejectEventView(APIView):
             return Response({"error": message}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
 class ValidateOrganizerView(APIView):
+    permission_classes = [IsAdminUser]
+
     def post(self, request, organizer_id):
         service = ModerationService(admin_user=request.user)
         success, message = service.validate_organizer(organizer_id)
@@ -67,7 +74,22 @@ class ValidateOrganizerView(APIView):
         else:
             return Response({"error": message}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
+
+class RejectOrganizerView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def post(self, request, organizer_id):
+        service = ModerationService(admin_user=request.user)
+        success, message = service.reject_organizer(organizer_id)
+
+        if success:
+            return Response({"message": message}, status=status.HTTP_200_OK)
+        return Response({"error": message}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+
 class SuspendOrganizerView(APIView):
+    permission_classes = [IsAdminUser]
+
     def post(self, request, organizer_id):
         service = ModerationService(admin_user=request.user)
         success, message = service.suspend_organizer(organizer_id)
@@ -78,6 +100,8 @@ class SuspendOrganizerView(APIView):
             return Response({"error": message}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
 class ReactivateOrganizerView(APIView):
+    permission_classes = [IsAdminUser]
+
     def post(self, request, organizer_id):
         service = ModerationService(admin_user=request.user)
         success, message = service.reactivate_organizer(organizer_id)

@@ -3,14 +3,19 @@ from ..clients.organizer_client import OrganizerClient
 from ..clients.event_client import EventClient
 
 class ModerationService:
-    def __init__(self, admin_user):
+    def __init__(self, admin_user, admin_token=None):
         self.admin = admin_user
+        self.admin_token = admin_token
         self.organizer_client = OrganizerClient()
         self.event_client = EventClient()
 
     def approve_event(self, event_id):
         # 1. Call the Event Service
-        success, response_data = self.event_client.update_event_status(event_id, "APPROUVEE")
+        success, response_data = self.event_client.update_event_status(
+            event_id,
+            "APPROUVEE",
+            self.admin_token,
+        )
         
         # 2. If it fails, stop here and return the error
         if not success:
@@ -26,7 +31,11 @@ class ModerationService:
         return True, "Event approved successfully"
 
     def reject_event(self, event_id):
-        success, response_data = self.event_client.update_event_status(event_id, "REJETEE")
+        success, response_data = self.event_client.update_event_status(
+            event_id,
+            "REJETEE",
+            self.admin_token,
+        )
         if not success:
             return False, f"Event Service error: {response_data}"
 
@@ -50,6 +59,22 @@ class ModerationService:
             details=f"Validated organizer {organizer_id}"
         )
         return True, "Organizer validated successfully"
+
+    def reject_organizer(self, organizer_id):
+        success, response_data = self.organizer_client.update_organizer_status(
+            organizer_id,
+            "REJETEE",
+        )
+        if not success:
+            return False, f"Organizer Service error: {response_data}"
+
+        self._log_action(
+            action="REJECT_ORGANIZER",
+            target_type="ORGANIZER",
+            target_id=organizer_id,
+            details=f"Rejected organizer {organizer_id}",
+        )
+        return True, "Organizer rejected successfully"
 
     def suspend_organizer(self, organizer_id):
         success, response_data = self.organizer_client.update_organizer_status(organizer_id, "SUSPENDU")
