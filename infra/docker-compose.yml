@@ -1,0 +1,23 @@
+services:
+  consul:
+    image: hashicorp/consul:1.19
+    command: agent -dev -ui -client=0.0.0.0 -config-dir=/consul/services
+    ports:
+      - "8500:8500"
+    volumes:
+      - ./consul/services:/consul/services:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  traefik:
+    image: traefik:v3.1
+    command: --configFile=/etc/traefik/traefik.yml
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - consul

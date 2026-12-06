@@ -1,0 +1,16 @@
+{
+  "service": {
+    "name": "admin-service",
+    "address": "host.docker.internal",
+    "port": 8002,
+    "tags": [
+      "traefik.enable=true",
+      "traefik.http.routers.admin.rule=PathPrefix(`/api/admin`)",
+      "traefik.http.services.admin.loadbalancer.server.port=8002"
+    ],
+    "check": {
+      "http": "http://host.docker.internal:8002/api/admin/health/",
+      "interval": "10s"
+    }
+  }
+}
