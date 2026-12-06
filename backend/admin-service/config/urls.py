@@ -21,5 +21,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     
     # All API routes for the Admin Service start with /api/
-    path('api/', include('admin_app.urls')),
+    path('api/admin/', include('admin_app.urls')),
 ]
