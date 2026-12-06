@@ -26,6 +26,12 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       DB_HOST: admin-db
       DB_PORT: "3306"
+      RABBITMQ_HOST: host.docker.internal
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: findopp
+      RABBITMQ_PASS: ${RABBITMQ_PASS}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "8002:8000"
     depends_on:

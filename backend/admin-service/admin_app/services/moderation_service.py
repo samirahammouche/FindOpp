@@ -1,51 +1,49 @@
+from pika.exceptions import AMQPError
+
 from ..models import JournalActivite
 from ..clients.organizer_client import OrganizerClient
-from ..clients.event_client import EventClient
+from ..messaging import publish_event_status
+
 
 class ModerationService:
     def __init__(self, admin_user, admin_token=None):
         self.admin = admin_user
         self.admin_token = admin_token
         self.organizer_client = OrganizerClient()
-        self.event_client = EventClient()
+
+    def _request_event_status(self, event_id, status):
+        """Depose la demande dans la file RabbitMQ (slide 15 du cours)."""
+        try:
+            publish_event_status(event_id, status, self.admin.id)
+        except (AMQPError, OSError) as error:
+            return False, f"Message broker unavailable: {error}"
+        return True, None
 
     def approve_event(self, event_id):
-        # 1. Call the Event Service
-        success, response_data = self.event_client.update_event_status(
-            event_id,
-            "APPROUVEE",
-            self.admin_token,
-        )
-        
-        # 2. If it fails, stop here and return the error
-        if not success:
-            return False, f"Event Service error: {response_data}"
+        ok, error = self._request_event_status(event_id, "APPROUVEE")
+        if not ok:
+            return False, error
 
-        # 3. If it succeeds, log the action in our Journal
         self._log_action(
             action='APPROVE_EVENT',
             target_type='EVENT',
             target_id=event_id,
-            details=f"Approved event {event_id}"
+            details=f"Approval requested for event {event_id}"
         )
-        return True, "Event approved successfully"
+        return True, "Approval sent, the event service will apply it"
 
     def reject_event(self, event_id):
-        success, response_data = self.event_client.update_event_status(
-            event_id,
-            "REJETEE",
-            self.admin_token,
-        )
-        if not success:
-            return False, f"Event Service error: {response_data}"
+        ok, error = self._request_event_status(event_id, "REJETEE")
+        if not ok:
+            return False, error
 
         self._log_action(
             action='REJECT_EVENT',
             target_type='EVENT',
             target_id=event_id,
-            details=f"Rejected event {event_id}"
+            details=f"Rejection requested for event {event_id}"
         )
-        return True, "Event rejected successfully"
+        return True, "Rejection sent, the event service will apply it"
 
     def validate_organizer(self, organizer_id):
         success, response_data = self.organizer_client.update_organizer_status(organizer_id, "VALIDE")

@@ -44,7 +44,7 @@ class ApproveEventView(APIView):
         service = ModerationService(admin_user=request.user, admin_token=token)
         success, message = service.approve_event(event_id)
         if success:
-            return Response({"message": message}, status=status.HTTP_200_OK)
+            return Response({"message": message}, status=status.HTTP_202_ACCEPTED)
         return Response({"error": message}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
 
@@ -56,7 +56,7 @@ class RejectEventView(APIView):
         service = ModerationService(admin_user=request.user, admin_token=token)
         success, message = service.reject_event(event_id)
         if success:
-            return Response({"message": message}, status=status.HTTP_200_OK)
+            return Response({"message": message}, status=status.HTTP_202_ACCEPTED)
         return Response({"error": message}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
 
