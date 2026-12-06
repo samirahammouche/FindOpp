@@ -1,0 +1,34 @@
+services:
+  event-service:
+    build: .
+    image: event-service
+    command: ["sh", "-c", "python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000"]
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY}
+      ALLOWED_HOSTS: "*"
+      SQLITE_PATH: /data/db.sqlite3
+    volumes:
+      - event-data:/data
+    ports:
+      - "8003:8000"
+
+  event-consumer:
+    build: .
+    image: event-service
+    command: ["python", "manage.py", "start_consumer"]
+    environment:
+      SQLITE_PATH: /data/db.sqlite3
+      RABBITMQ_HOST: host.docker.internal
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: findopp
+      RABBITMQ_PASS: ${RABBITMQ_PASS}
+    volumes:
+      - event-data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - event-service
+
+volumes:
+  event-data:

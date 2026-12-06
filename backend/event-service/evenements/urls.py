@@ -1,8 +1,11 @@
 from django.urls import path
 
 from . import views
+from .health import health
 
 urlpatterns = [
+    path('health/', health),
+
     # Public
     path('', views.EvenementListView.as_view()),
     path('<int:pk>/', views.EvenementDetailView.as_view()),

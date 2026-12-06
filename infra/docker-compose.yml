@@ -1,42 +1,32 @@
 services:
-  admin-db:
-    image: mysql:8.0
-    environment:
-      MYSQL_DATABASE: findopp_admin_db
-      MYSQL_USER: admin_user
-      MYSQL_PASSWORD: ${DB_PASSWORD}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+  consul:
+    image: hashicorp/consul:1.19
+    command: agent -dev -ui -client=0.0.0.0 -config-dir=/consul/services
+    ports:
+      - "8500:8500"
     volumes:
-      - admin-db-data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-
-  admin-service:
-    build: .
-    environment:
-      SECRET_KEY: ${SECRET_KEY}
-      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
-      DEBUG: "True"
-      ALLOWED_HOSTS: "*"
-      DB_NAME: findopp_admin_db
-      DB_USER: admin_user
-      DB_PASSWORD: ${DB_PASSWORD}
-      DB_HOST: admin-db
-      DB_PORT: "3306"
-      RABBITMQ_HOST: host.docker.internal
-      RABBITMQ_PORT: "5672"
-      RABBITMQ_USER: findopp
-      RABBITMQ_PASS: ${RABBITMQ_PASS}
+      - ./consul/services:/consul/services:ro
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    ports:
-      - "8002:8000"
-    depends_on:
-      admin-db:
-        condition: service_healthy
 
-volumes:
-  admin-db-data:
+  traefik:
+    image: traefik:v3.1
+    command: --configFile=/etc/traefik/traefik.yml
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - consul
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    environment:
+      RABBITMQ_DEFAULT_USER: findopp
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
