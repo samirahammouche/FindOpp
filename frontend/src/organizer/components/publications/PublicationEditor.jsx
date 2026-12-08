@@ -4,19 +4,16 @@ import { APIError, APIUnavailable, createPublication, submitPublication, updateP
 import { BASE_PATH } from "../../config";
 import { useOrganizer } from "../../context/OrganizerContext";
 import { useToast } from "../../context/ToastContext";
-import { CATEGORIES, CURRENCIES, FUNDING, LEVELS, REGIONS } from "../../utils/constants";
-import { media } from "../../utils/format";
+import { CATEGORIES, CURRENCIES } from "../../utils/constants";
 import { stagger } from "../../utils/icons";
 import { EMPTY_PUBLICATION, apiErrorsToFields, fromApi, toApi, validate } from "../../utils/publicationForm";
 import Doodle, { CategoryDoodle } from "../ui/Doodle";
 import Field from "../ui/Field";
 import { StatusBadge } from "../ui/Badges";
-import CoverUpload from "./CoverUpload";
 import DescriptionEditor from "./DescriptionEditor";
 import PublicationPreview from "./PublicationPreview";
-import TagsInput from "./TagsInput";
 
-const FIELDS = Object.keys(EMPTY_PUBLICATION).concat("cover_image");
+const FIELDS = Object.keys(EMPTY_PUBLICATION);
 
 /** "Create a publication" / "Edit a publication": the form, the live preview and the buttons. */
 export default function PublicationEditor({ publication }) {
@@ -32,15 +29,11 @@ export default function PublicationEditor({ publication }) {
     return { ...EMPTY_PUBLICATION, category: CATEGORIES.some((c) => c.value === category) ? category : "hackathon" };
   });
   const [errors, setErrors] = useState(location.state?.errors || {});
-  const [cover, setCover] = useState(null);
-  const [coverPreview, setCoverPreview] = useState("");
   const [saving, setSaving] = useState(false);
   const [flash, setFlash] = useState(false);
 
   const set = (name, value) => setValues((v) => ({ ...v, [name]: value }));
-  const text = (name) => ({ id: `pub-${name}`, value: values[name], onChange: (e) => set(name, e.target.value) });
-  const toggle = (name, value) =>
-    set(name, values[name].includes(value) ? values[name].filter((v) => v !== value) : [...values[name], value]);
+  const text = (name) => ({ id: `pub-${name}`, value: values[name] ?? "", onChange: (e) => set(name, e.target.value) });
 
   // the preview flashes softly each time something changes
   useEffect(() => {
@@ -49,18 +42,7 @@ export default function PublicationEditor({ publication }) {
     return () => clearTimeout(timer);
   }, [values]);
 
-  // thumbnail of the image just chosen
-  useEffect(() => {
-    if (!cover) {
-      setCoverPreview("");
-      return undefined;
-    }
-    const url = URL.createObjectURL(cover);
-    setCoverPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [cover]);
-
-  const coverUrl = coverPreview || media(publication?.cover_image_url);
+  const coverUrl = values.image_url;
   const status = publication?.status;
   const canSubmit = !publication || status === "draft" || status === "rejected";
 
@@ -75,8 +57,8 @@ export default function PublicationEditor({ publication }) {
     setErrors({});
     try {
       let saved = publication
-        ? await updatePublication(publication.id, toApi(values), cover)
-        : await createPublication(toApi(values), cover);
+        ? await updatePublication(publication.id, toApi(values))
+        : await createPublication(toApi(values));
 
       if (action === "submit" && (saved.status === "draft" || saved.status === "rejected")) {
         try {
@@ -147,67 +129,25 @@ export default function PublicationEditor({ publication }) {
           <Field label="Publication title" htmlFor="pub-title" error={err("title")}>
             <input type="text" maxLength={200} {...text("title")} />
           </Field>
-          <Field label="Short description" htmlFor="pub-short_description" error={err("short_description")}>
-            <textarea rows={2} maxLength={300} {...text("short_description")} />
-          </Field>
           <Field label="Full description" htmlFor="pub-full_description" error={err("full_description")}>
             <DescriptionEditor id="pub-full_description" value={values.full_description} onChange={(v) => set("full_description", v)} />
           </Field>
 
-          <div className={`field ${err("cover_image") ? "has-error" : ""}`}>
-            <label>Cover image</label>
-            <CoverUpload id="pub-cover_image" previewUrl={coverUrl} file={cover} hasSaved={Boolean(publication?.cover_image_url)}
-              error={err("cover_image")} onPick={setCover} />
-          </div>
+          <Field label="Image URL (optional)" htmlFor="pub-image_url" error={err("image_url")}>
+            <input type="url" placeholder="https://…" {...text("image_url")} />
+          </Field>
 
           <div className="field-row field-row--location">
             <Field label="Location" htmlFor="pub-location" error={err("location")}>
               <input type="text" placeholder="Alger · Campus" {...text("location")} />
             </Field>
-            <label className="switch">
-              <input type="checkbox" checked={values.is_remote} onChange={(e) => set("is_remote", e.target.checked)} />
-              <span className="switch__track" /> Remote
-            </label>
           </div>
-          <small className="muted hint">Hybrid format: give the place and turn on “Remote”.</small>
           <Field label="External application link" htmlFor="pub-application_link" error={err("application_link")}>
             <input type="url" placeholder="https://" {...text("application_link")} />
           </Field>
 
-          <h3 className="h3 form-card__title form-card__title--sep">Eligibility</h3>
-          <div className="pills">
-            {LEVELS.map((l) => (
-              <label className="pill" key={l.value}>
-                <input type="checkbox" checked={values.study_levels.includes(l.value)} onChange={() => toggle("study_levels", l.value)} />
-                <span>{l.label}</span>
-              </label>
-            ))}
-          </div>
-          {err("study_levels") && <small className="field__error">{err("study_levels")}</small>}
-
-          <Field label="Fields of study" htmlFor="pub-tags" error={err("fields_of_study")}>
-            <TagsInput id="pub-tags" tags={values.fields_of_study} onChange={(tags) => set("fields_of_study", tags)} />
-          </Field>
-          <Field label="Eligible country or region" htmlFor="pub-eligible_region" error={err("eligible_region")}>
-            <select {...text("eligible_region")}>
-              {REGIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-            </select>
-          </Field>
-          <label className="check">
-            <input type="checkbox" checked={values.open_to_all_nationalities} onChange={(e) => set("open_to_all_nationalities", e.target.checked)} />
-            Open to all nationalities
-          </label>
-
           <h3 className="h3 form-card__title form-card__title--sep">Funding and dates</h3>
-          <div className="pills pills--4">
-            {FUNDING.map((f) => (
-              <label className="pill pill--soft" key={f.value}>
-                <input type="radio" name="funding_type" value={f.value} checked={values.funding_type === f.value} onChange={() => set("funding_type", f.value)} />
-                <span>{f.label}</span>
-              </label>
-            ))}
-          </div>
-          {err("funding_type") && <small className="field__error">{err("funding_type")}</small>}
+
           <div className="field-row field-row--amount">
             <Field label="Amount" htmlFor="pub-amount" error={err("amount")}>
               <input type="number" min="0" step="any" placeholder="150000" {...text("amount")} />

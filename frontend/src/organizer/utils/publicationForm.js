@@ -3,6 +3,7 @@
 export const EMPTY_PUBLICATION = {
   category: "hackathon",
   title: "",
+  image_url: "",
   short_description: "",
   full_description: "",
   location: "",
@@ -48,6 +49,8 @@ export function validate(values) {
   const errors = {};
   if (!values.title.trim()) errors.title = "This field is required.";
   else if (values.title.length > 200) errors.title = "Ensure this field has no more than 200 characters.";
+    if (!values.full_description.trim()) errors.full_description = "This field is required.";
+  if (!values.application_deadline) errors.application_deadline = "This field is required.";
   if (values.short_description.length > 300) errors.short_description = "Ensure this field has no more than 300 characters.";
   if (values.application_link && !/^https?:\/\/\S+\.\S+/.test(values.application_link)) {
     errors.application_link = "Enter a valid URL.";

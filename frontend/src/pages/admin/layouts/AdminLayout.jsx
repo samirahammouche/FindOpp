@@ -18,6 +18,7 @@ import './AdminLayout.css'
 import '../styles/admin-base.css'
 import logo from '../../../assets/logo.svg'
 import { api as http } from '../../../api/client'
+import { getPendingEvents, approveEvent, rejectEvent } from '../../../api/events'
 
 function useFitScale(designWidth = 1440) {
   useEffect(() => {
@@ -67,7 +68,7 @@ export default function AdminLayout() {
   
   // Keeping publications as mock data for now, since your urls.py only shows organizers
   const snapshot = useMemo(() => api.getAdminSnapshot(), [])
-  const [publications, setPublications] = useState(snapshot.publications)
+  const [publications, setPublications] = useState([])
   const [settings, setSettings] = useState(snapshot.settings)
   
   const [activity, setActivity] = useState(initialActivity)
@@ -102,6 +103,26 @@ export default function AdminLayout() {
     .finally(() => { if (!cancelled) setIsLoading(false) })
   return () => { cancelled = true }
 }, [])
+const loadPublications = () =>
+  getPendingEvents()
+    .then((data) => {
+      const list = Array.isArray(data) ? data : data.results || []
+      setPublications(list.map((e) => ({
+        id: e.id,
+        title: e.titre,
+        organizer: `Organizer #${e.organisateurId}`,
+        category: (e.categorie && e.categorie.nom) || e.categorie_nom || '',
+        location: e.lieu || '-',
+        deadline: e.dateLimite,
+        submittedOn: e.dateCreation,
+        status: 'Pending',
+        reviewStatus: 'pending',
+        showInAll: false,
+      })))
+    })
+    .catch((e) => setLoadError(e.message))
+
+useEffect(() => { loadPublications() }, [])
 
   useEffect(() => {
     const sectionIds = NAV_ITEMS.map((item) => item.id)
@@ -181,9 +202,14 @@ export default function AdminLayout() {
   }
 
   const handleApprovePublication = async (publication) => {
-    const updated = await api.approvePublication(publication.id)
-    setPublications((current) => current.map((item) => (item.id === updated.id ? updated : item)))
-    addActivity(`${publication.title} was approved and is now live.`, 'book', 'blue')
+    try {
+      await approveEvent(publication.id)
+      setPublications((current) => current.filter((item) => item.id !== publication.id))
+      addActivity(`${publication.title} was approved and is now live.`, 'book', 'blue')
+      setTimeout(loadPublications, 1500)
+    } catch (e) {
+      setLoadError(e.message)
+    }
   }
 
   const openRejectDialog = (item, kind) => {
@@ -191,22 +217,28 @@ export default function AdminLayout() {
     setRejectReason('')
   }
 
-  // 3. REAL REJECT FUNCTION (Using your exact urls.py path)
   const handleConfirmReject = async () => {
     if (!rejectTarget || !rejectReason.trim()) return
     const { item, kind } = rejectTarget
-    
-      try {
+
+    try {
+      if (kind === 'organizer') {
         await http(`/api/admin/moderation/organizers/${item.id}/reject/`, {
           method: 'POST', body: { reason: rejectReason.trim() },
-      })
-      setOrganizers((current) => current.map((entry) =>
-        entry.id === item.id ? { ...entry, decision: 'rejected' } : entry))
-      addActivity(`${item.name} verification was rejected.`, 'medal', 'mint')
+        })
+        setOrganizers((current) => current.map((entry) =>
+          entry.id === item.id ? { ...entry, decision: 'rejected' } : entry))
+        addActivity(`${item.name} verification was rejected.`, 'medal', 'mint')
+      } else {
+        await rejectEvent(item.id)
+        setPublications((current) => current.filter((entry) => entry.id !== item.id))
+        addActivity(`${item.title} was rejected.`, 'book', 'blue')
+        setTimeout(loadPublications, 1500)
+      }
     } catch (e) {
       setLoadError(e.message)
     }
-    
+
     setRejectTarget(null)
     setRejectReason('')
   }

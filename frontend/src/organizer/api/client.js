@@ -34,7 +34,7 @@ export function setUnauthorizedHandler(handler) {
 }
 
 export async function request(method, path, { params, json, files } = {}) {
-  let url = `/api/organizer/${path}`;
+  let url = path.startsWith("/") ? path : `/api/organizer/${path}`;
   if (params) {
     const query = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {
