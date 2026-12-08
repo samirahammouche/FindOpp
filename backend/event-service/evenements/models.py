@@ -1,16 +1,20 @@
 from django.db import models
 
-# Create your models here.
+
+class StatutEvenement(models.TextChoices):
+    # (stored value, displayed text)
+    BROUILLON = 'BROUILLON', 'Brouillon'
+    EN_ATTENTE = 'EN_ATTENTE', 'En attente'
+    APPROUVEE = 'APPROUVEE', 'Approuvée'
+    REJETEE = 'REJETEE', 'Rejetée'
+
 
 class Categorie(models.Model):
-    # "id" n'est pas écrit : Django le crée tout seul
+    # "id" is not written: Django creates it automatically
     nom = models.CharField(max_length=100)
 
     def __str__(self):
         return self.nom
-
-
-
 
 
 class Evenement(models.Model):
@@ -24,17 +28,17 @@ class Evenement(models.Model):
         choices=StatutEvenement.choices,
         default=StatutEvenement.BROUILLON,
     )
-    # Numéro de l'organisateur : il vit dans un AUTRE service,
-    # donc on garde juste son numéro, pas un lien direct.
+    # The organizer lives in ANOTHER service,
+    # so we only keep its id, not a direct link.
     organisateurId = models.PositiveIntegerField()
-    # Un événement a UNE catégorie ; une catégorie a plusieurs événements.
+    # An event has ONE category; a category has many events.
     categorie = models.ForeignKey(
         Categorie,
         on_delete=models.PROTECT,
         related_name='evenements',
     )
 
-    # Champs optionnels pour la page de detail (peuvent rester vides)
+    # Optional fields for the detail page (may stay empty)
     lieu = models.CharField(max_length=200, blank=True)
     montant = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     devise = models.CharField(max_length=10, blank=True)
