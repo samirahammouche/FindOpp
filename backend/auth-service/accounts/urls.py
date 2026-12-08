@@ -1,5 +1,6 @@
 
 from django.urls import path
+from .health import health
 from .views import (
     AdminOnlyView,
     ChangePasswordView,
@@ -16,6 +17,7 @@ from .views import (
 )
 
 urlpatterns = [
+    path("health/", health, name="health"),
     path("register/", RegisterView.as_view(), name="register"),
     path("login/", LoginView.as_view(), name="login"),
     path("refresh/", RefreshTokenView.as_view(), name="refresh"),
