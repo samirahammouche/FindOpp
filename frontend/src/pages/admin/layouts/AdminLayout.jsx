@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { initialActivity, initialCategories, initialReports, NAV_ITEMS, ADMIN } from '../data/mock.js'
+import { initialActivity, initialCategories, initialReports, NAV_ITEMS } from '../data/mock.js'
 import * as api from '../services/api.js'
 import Button from '../components/ui/Button.jsx'
 import { IconBlob } from '../components/ui/Icon.jsx'
@@ -33,8 +33,6 @@ function useFitScale(designWidth = 1440) {
   }, [designWidth])
 }
 
-const initialPendingOrganizerIds = new Set(['org-1', 'org-2', 'org-3'])
-const initialPendingPublicationIds = new Set(['pub-1', 'pub-2', 'pub-3', 'pub-4', 'pub-5'])
 const baseCategoryCounts = { Hackathons: 32, Scholarships: 26, Events: 54, Clubs: 16 }
 const baseBarHeights = { Hackathons: 89, Scholarships: 72, Events: 150, Clubs: 44 }
 const chartKeyByCategory = {
@@ -60,16 +58,73 @@ export default function AdminLayout() {
     name: authUser?.email ? authUser.email.split('@')[0] : 'Admin',
     role: 'Administrator',
   }
+  
+  // --- REAL DATA FETCHING SETUP ---
+  const [organizers, setOrganizers] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  
+  // Keeping publications as mock data for now, since your urls.py only shows organizers
   const snapshot = useMemo(() => api.getAdminSnapshot(), [])
-  const [organizers, setOrganizers] = useState(snapshot.organizers)
   const [publications, setPublications] = useState(snapshot.publications)
   const [settings, setSettings] = useState(snapshot.settings)
+  
   const [activity, setActivity] = useState(initialActivity)
   const [globalSearch, setGlobalSearch] = useState('')
   const [activeSection, setActiveSection] = useState(NAV_ITEMS[0].id)
   const [rejectTarget, setRejectTarget] = useState(null)
   const [rejectReason, setRejectReason] = useState('')
   const [detailItem, setDetailItem] = useState(null)
+
+  // 1. FETCH REAL ORGANIZERS ON LOAD
+  useEffect(() => {
+    const fetchOrganizers = async () => {
+      const token = localStorage.getItem('access_token') 
+      
+      try {
+        // ⚠️ NOTE: This URL is an assumption. 
+        // You need to ask your teammate for the exact URL to GET organizers from auth-service or organizer-service.
+        const response = await fetch('http://localhost/api/auth/organizers/', {
+          headers: { 
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        })
+        
+        if (response.ok) {
+          const data = await response.json()
+          
+          // Map backend database fields to match what your UI component expects
+          const formattedOrganizers = data.map(org => ({
+            id: org.id,
+            name: org.organization_name || org.name || 'Unknown Organizer',
+            type: org.organization_type || org.type || 'Company',
+            city: org.city || 'Unknown',
+            email: org.email,
+            submittedOn: new Date(org.created_at || Date.now()).toLocaleDateString(),
+            documentUrl: org.document || org.document_url || '#',
+            // Ensure it matches 'pending', 'approved', or 'rejected'
+            decision: (org.status || 'pending').toLowerCase(), 
+            icon: 'building', 
+            blob: 'blue'      
+          }))
+          
+          setOrganizers(formattedOrganizers)
+        } else {
+          console.error("Failed to fetch organizers. Status:", response.status)
+          // Fallback to mock data if endpoint fails so you can still test the UI
+          setOrganizers([
+            { id: 1, name: "Mock Organizer", email: "mock@test.com", city: "Algiers", type: "Company", submittedOn: "Today", decision: "pending", icon: "building", blob: "blue", documentUrl: "#" }
+          ])
+        }
+      } catch (error) {
+        console.error("Network error fetching organizers:", error)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    fetchOrganizers()
+  }, [])
 
   useEffect(() => {
     const sectionIds = NAV_ITEMS.map((item) => item.id)
@@ -93,12 +148,14 @@ export default function AdminLayout() {
 
   const pendingOrganizers = organizers.filter((organizer) => organizer.decision === 'pending')
   const pendingPublications = publications.filter((publication) => publication.reviewStatus === 'pending')
+  
   const approvedOrganizerCount = organizers.filter(
-    (organizer) => initialPendingOrganizerIds.has(organizer.id) && organizer.decision === 'approved',
+    (organizer) => organizer.decision === 'approved',
   ).length
+  
   const approvedPublicationList = publications.filter(
     (publication) =>
-      initialPendingPublicationIds.has(publication.id) && publication.reviewStatus === 'approved',
+      publication.reviewStatus === 'approved',
   )
   const approvedPublicationCount = approvedPublicationList.length
 
@@ -135,10 +192,32 @@ export default function AdminLayout() {
     ])
   }
 
+  // 2. REAL APPROVE FUNCTION (Using your exact urls.py path)
   const handleApproveOrganizer = async (organizer) => {
-    const updated = await api.approveOrganizer(organizer.id)
-    setOrganizers((current) => current.map((item) => (item.id === updated.id ? updated : item)))
-    addActivity(`${organizer.name} was verified.`, 'medal', 'mint')
+    const token = localStorage.getItem('access_token')
+    
+    try {
+      // ⚠️ Notice the /validate/ at the end instead of /approve/
+      const response = await fetch(`http://localhost/api/admin/moderation/organizers/${organizer.id}/validate/`, {
+        method: 'POST',
+        headers: { 
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      })
+
+      if (response.ok) {
+        setOrganizers((current) => current.map((item) => 
+          item.id === organizer.id ? { ...item, decision: 'approved' } : item
+        ))
+        addActivity(`${organizer.name} was verified.`, 'medal', 'mint')
+        alert(`Success! ${organizer.name} approved. Check RabbitMQ!`)
+      } else {
+        alert("Backend failed to approve. Check your admin-service logs.")
+      }
+    } catch (error) {
+      console.error("Error approving:", error)
+    }
   }
 
   const handleApprovePublication = async (publication) => {
@@ -152,18 +231,42 @@ export default function AdminLayout() {
     setRejectReason('')
   }
 
+  // 3. REAL REJECT FUNCTION (Using your exact urls.py path)
   const handleConfirmReject = async () => {
     if (!rejectTarget || !rejectReason.trim()) return
     const { item, kind } = rejectTarget
+    
     if (kind === 'organizer') {
-      const updated = await api.rejectOrganizer(item.id, rejectReason.trim())
-      setOrganizers((current) => current.map((entry) => (entry.id === updated.id ? updated : entry)))
-      addActivity(`${item.name} verification was rejected.`, 'medal', 'mint')
+      const token = localStorage.getItem('access_token')
+      try {
+        // ⚠️ Notice the /reject/ at the end
+        const response = await fetch(`http://localhost/api/admin/moderation/organizers/${item.id}/reject/`, {
+          method: 'POST',
+          headers: { 
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ reason: rejectReason.trim() })
+        })
+
+        if (response.ok) {
+          setOrganizers((current) => current.map((entry) => 
+            entry.id === item.id ? { ...entry, decision: 'rejected' } : entry
+          ))
+          addActivity(`${item.name} verification was rejected.`, 'medal', 'mint')
+        } else {
+          alert("Backend failed to reject. Check your admin-service logs.")
+        }
+      } catch (error) {
+        console.error("Error rejecting:", error)
+      }
     } else {
+      // Publication reject (still mock for now)
       const updated = await api.rejectPublication(item.id, rejectReason.trim())
       setPublications((current) => current.map((entry) => (entry.id === updated.id ? updated : entry)))
       addActivity(`${item.title} was rejected.`, 'book', 'blue')
     }
+    
     setRejectTarget(null)
     setRejectReason('')
   }
@@ -243,7 +346,6 @@ export default function AdminLayout() {
         <button type="button" className="sidebar-signout" onClick={signOut}>
           Sign out
         </button>
-        <span className="sidebar-demo">Demo data</span>
       </aside>
 
       <div className="admin-content">
@@ -266,11 +368,15 @@ export default function AdminLayout() {
             onReviewPublications={() => goToSection('review-publications')}
           />
 
-          <OrganizersToVerify
-            organizers={pendingOrganizers.filter((organizer) => matchesSearch(organizer, globalSearch))}
-            onApprove={handleApproveOrganizer}
-            onReject={(organizer) => openRejectDialog(organizer, 'organizer')}
-          />
+          {isLoading ? (
+             <div style={{ padding: '2rem', textAlign: 'center' }}>Loading real organizers...</div>
+          ) : (
+            <OrganizersToVerify
+              organizers={pendingOrganizers.filter((organizer) => matchesSearch(organizer, globalSearch))}
+              onApprove={handleApproveOrganizer}
+              onReject={(organizer) => openRejectDialog(organizer, 'organizer')}
+            />
+          )}
 
           <PublicationsToReview
             publications={pendingPublications.filter((publication) =>

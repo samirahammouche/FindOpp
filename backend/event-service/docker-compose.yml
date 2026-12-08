@@ -32,3 +32,8 @@ services:
 
 volumes:
   event-data:
+
+networks:
+  default:
+    external: true
+    name: findopp-network

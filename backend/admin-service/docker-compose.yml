@@ -44,3 +44,8 @@ services:
 
 volumes:
   admin-db-data:
+
+networks:
+  default:
+    external: true
+    name: findopp-network

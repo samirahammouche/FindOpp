@@ -17,3 +17,8 @@ services:
 volumes:
   organizer-data:
   organizer-media:
+
+networks:
+  default:
+    external: true
+    name: findopp-network
