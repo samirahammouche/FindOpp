@@ -100,12 +100,12 @@ class ModerationService:
         )
         return True, "Organizer reactivated successfully"
 
-    def _log_action(self, action, target_type, target_id, details):
-        """Helper method to write to the database."""
+        def _log_action(self, action, target_type, target_id, details):
         JournalActivite.objects.create(
-            admin=self.admin,
+            admin_user_id=self.admin.id,
+            admin_email=getattr(self.admin, 'email', ''),
             action=action,
             target_type=target_type,
             target_id=target_id,
-            details=details
+            details=details,
         )

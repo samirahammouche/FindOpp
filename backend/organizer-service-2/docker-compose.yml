@@ -1,0 +1,19 @@
+services:
+  organizer-service:
+    build: .
+    command: ["sh", "-c", "python manage.py migrate --noinput && gunicorn organizer_service.wsgi:application --bind 0.0.0.0:8000"]
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
+      DJANGO_ALLOWED_HOSTS: "*"
+      DATABASE_PATH: /data/db.sqlite3
+      JWT_SECRET: ${JWT_SECRET}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+    volumes:
+      - organizer-data:/data
+      - organizer-media:/app/media
+    ports:
+      - "8004:8000"
+
+volumes:
+  organizer-data:
+  organizer-media:

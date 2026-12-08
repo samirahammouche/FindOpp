@@ -1,0 +1,16 @@
+{
+  "service": {
+    "name": "organizer-service",
+    "address": "host.docker.internal",
+    "port": 8004,
+    "tags": [
+      "traefik.enable=true",
+      "traefik.http.routers.organizer.rule=PathPrefix(`/api/organizer`) || PathPrefix(`/api/publications`) || PathPrefix(`/organizer-media`)",
+      "traefik.http.services.organizer.loadbalancer.server.port=8004"
+    ],
+    "check": {
+      "http": "http://host.docker.internal:8004/health/",
+      "interval": "10s"
+    }
+  }
+}

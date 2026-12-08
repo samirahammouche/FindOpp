@@ -10,12 +10,7 @@ class Categorie(models.Model):
         return self.nom
 
 
-class StatutEvenement(models.TextChoices):
-    # (valeur enregistrée, texte affiché)
-    BROUILLON = 'BROUILLON', 'Brouillon'
-    EN_ATTENTE = 'EN_ATTENTE', 'En attente'
-    APPROUVEE = 'APPROUVEE', 'Approuvée'
-    REJETEE = 'REJETEE', 'Rejetée'
+
 
 
 class Evenement(models.Model):

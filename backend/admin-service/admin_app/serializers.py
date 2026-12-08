@@ -9,9 +9,7 @@ class AdminSerializer(serializers.ModelSerializer):
         # We also don't include is_superuser so a frontend cannot accidentally make someone a superuser.
 
 class JournalActiviteSerializer(serializers.ModelSerializer):
-    # To make the journal readable, we fetch the admin's email instead of just the ID
-    admin_email = serializers.ReadOnlyField(source='admin.email')
-
     class Meta:
         model = JournalActivite
-        fields = ['id', 'admin_email', 'action', 'target_type', 'target_id', 'details', 'date_action']
+        fields = ['id', 'admin_user_id', 'admin_email', 'action',
+                  'target_type', 'target_id', 'details', 'date_action']

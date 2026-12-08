@@ -29,6 +29,8 @@ services:
       RABBITMQ_HOST: host.docker.internal
       RABBITMQ_PORT: "5672"
       RABBITMQ_USER: findopp
+      AUTH_SERVICE_URL: http://host.docker.internal:8001
+      ORGANIZER_SERVICE_URL: http://host.docker.internal:8004
       RABBITMQ_PASS: ${RABBITMQ_PASS}
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -37,6 +39,8 @@ services:
     depends_on:
       admin-db:
         condition: service_healthy
+    env_file:
+      - .env
 
 volumes:
   admin-db-data:
