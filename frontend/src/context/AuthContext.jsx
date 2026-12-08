@@ -23,7 +23,7 @@ export function AuthProvider({ children }) {
     const claims = decodeJwt(data.access);
     const role = String(data.role || data.user?.role || claims.role || "").toLowerCase();
     const u = { email: claims.email || email, role };
-    session.save(data.access, u, remember);
+    session.save(data.access, u, remember, data.refresh);
     setUser(u);
     return u;
   }

@@ -3,7 +3,7 @@ import { DEMO_LOGIN, TOKEN_KEY } from "../config";
 
 export function getToken() {
   try {
-    return localStorage.getItem(TOKEN_KEY);
+    return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
   } catch {
     return null;
   }

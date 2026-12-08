@@ -1,28 +1,83 @@
-// One place for URLs, tokens and error handling.
 const TOKEN_KEY = "access";
+const REFRESH_KEY = "refresh";
 const USER_KEY = "user";
+
+const stores = () => [localStorage, sessionStorage];
+const activeStore = () => stores().find((s) => s.getItem(TOKEN_KEY)) || sessionStorage;
 
 export const session = {
   token: () => localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY),
+  refresh: () => localStorage.getItem(REFRESH_KEY) || sessionStorage.getItem(REFRESH_KEY),
   user() {
     const raw = localStorage.getItem(USER_KEY) || sessionStorage.getItem(USER_KEY);
     try { return raw ? JSON.parse(raw) : null; } catch { return null; }
   },
-  // "Keep me signed in" -> localStorage (survives closing the browser)
-  save(token, user, remember) {
+  save(token, user, remember, refresh) {
     this.clear();
     const store = remember ? localStorage : sessionStorage;
     store.setItem(TOKEN_KEY, token);
+    if (refresh) store.setItem(REFRESH_KEY, refresh);
     store.setItem(USER_KEY, JSON.stringify(user));
   },
+  // after a refresh: update tokens in the store that already holds them
+  setTokens(access, refresh) {
+    const store = activeStore();
+    store.setItem(TOKEN_KEY, access);
+    if (refresh) store.setItem(REFRESH_KEY, refresh);
+  },
   clear() {
-    [localStorage, sessionStorage].forEach((s) => {
-      s.removeItem(TOKEN_KEY);
-      s.removeItem(USER_KEY);
-    });
+    stores().forEach((s) => [TOKEN_KEY, REFRESH_KEY, USER_KEY].forEach((k) => s.removeItem(k)));
   },
 };
 
+let refreshing = null;
+async function refreshAccess() {
+  if (!refreshing) {
+    refreshing = (async () => {
+      const refresh = session.refresh();
+      if (!refresh) return false;
+      const res = await fetch("/api/auth/refresh/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh }),
+      });
+      if (!res.ok) return false;
+      const data = await res.json();
+      session.setTokens(data.access, data.refresh);
+      return true;
+    })().finally(() => { refreshing = null; });
+  }
+  return refreshing;
+}
+
+export async function api(path, { body, headers = {}, _retried, ...options } = {}) {
+  const h = { ...headers };
+  const isPublicAuth = /^\/api\/auth\/(login|register|refresh)\/?$/.test(path);
+  const token = session.token();
+  if (token && !isPublicAuth) h.Authorization = `Bearer ${token}`;
+
+  let payload = body;
+  if (body && !(body instanceof FormData)) {
+    h["Content-Type"] = "application/json";
+    payload = JSON.stringify(body);
+  }
+
+  const res = await fetch(path, { ...options, headers: h, body: payload });
+
+  if (res.status === 401 && !isPublicAuth && !_retried && token) {
+    if (await refreshAccess()) return api(path, { body, headers, _retried: true, ...options });
+    session.clear();
+    window.location.assign("/login");
+  }
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const err = new Error(errorMessage(data, "Something went wrong. Try again."));
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
 // Turns Django/DRF error bodies into one readable sentence.
 function errorMessage(data, fallback) {
   if (!data) return fallback;
@@ -38,27 +93,3 @@ function errorMessage(data, fallback) {
   return `${label.charAt(0).toUpperCase() + label.slice(1)}: ${text}`;
 }
 
-export async function api(path, { body, headers = {}, ...options } = {}) {
-  const h = { ...headers };
-
-  // Never send a (possibly expired) token to the public auth endpoints
-  const isPublicAuth = /^\/api\/auth\/(login|register|refresh)\/?$/.test(path);
-  const token = session.token();
-  if (token && !isPublicAuth) h.Authorization = `Bearer ${token}`;
-
-  let payload = body;
-  if (body && !(body instanceof FormData)) {
-    h["Content-Type"] = "application/json";
-    payload = JSON.stringify(body);
-  } // FormData: the browser sets the multipart boundary itself
-
-  const res = await fetch(path, { ...options, headers: h, body: payload });
-  const data = await res.json().catch(() => null);
-
-  if (!res.ok) {
-    const err = new Error(errorMessage(data, "Something went wrong. Try again."));
-    err.status = res.status;
-    throw err;
-  }
-  return data;
-}

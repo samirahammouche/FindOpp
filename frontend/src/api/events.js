@@ -15,3 +15,18 @@ export const getEvent = (id, options) => api(`/api/events/${id}/`, options);
 
 // Plain array (not paginated): the 6 events with the nearest deadline.
 export const getSuggestions = (options) => api('/api/events/suggestions/', options);
+
+// Admin: pending events (paginated: use .results)
+export const getPendingEvents = (page = 1) =>
+  api(`/api/events/moderation/?statut=EN_ATTENTE&page=${page}`);
+
+// Admin: decisions go through admin-service -> RabbitMQ -> event-service (async, returns 202)
+export const approveEvent = (id) =>
+  api(`/api/admin/moderation/events/${id}/approve/`, { method: "POST" });
+export const rejectEvent = (id) =>
+  api(`/api/admin/moderation/events/${id}/reject/`, { method: "POST" });
+
+// Organizer (event-service)
+export const getMyEvents = (page = 1) => api(`/api/events/mine/?page=${page}`);
+export const createEvent = (data) => api("/api/events/mine/", { method: "POST", body: data });
+export const submitEvent = (id) => api(`/api/events/mine/${id}/submit/`, { method: "POST" });

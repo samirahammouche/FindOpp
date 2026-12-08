@@ -17,6 +17,7 @@ import ModerationSettings from '../components/admin/ModerationSettings.jsx'
 import './AdminLayout.css'
 import '../styles/admin-base.css'
 import logo from '../../../assets/logo.svg'
+import { api as http } from '../../../api/client'
 
 function useFitScale(designWidth = 1440) {
   useEffect(() => {
@@ -62,6 +63,7 @@ export default function AdminLayout() {
   // --- REAL DATA FETCHING SETUP ---
   const [organizers, setOrganizers] = useState([])
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
   
   // Keeping publications as mock data for now, since your urls.py only shows organizers
   const snapshot = useMemo(() => api.getAdminSnapshot(), [])
@@ -77,54 +79,29 @@ export default function AdminLayout() {
 
   // 1. FETCH REAL ORGANIZERS ON LOAD
   useEffect(() => {
-    const fetchOrganizers = async () => {
-      const token = localStorage.getItem('access_token') 
-      
-      try {
-        // ⚠️ NOTE: This URL is an assumption. 
-        // You need to ask your teammate for the exact URL to GET organizers from auth-service or organizer-service.
-        const response = await fetch('http://localhost/api/auth/organizers/', {
-          headers: { 
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          }
-        })
-        
-        if (response.ok) {
-          const data = await response.json()
-          
-          // Map backend database fields to match what your UI component expects
-          const formattedOrganizers = data.map(org => ({
-            id: org.id,
-            name: org.organization_name || org.name || 'Unknown Organizer',
-            type: org.organization_type || org.type || 'Company',
-            city: org.city || 'Unknown',
-            email: org.email,
-            submittedOn: new Date(org.created_at || Date.now()).toLocaleDateString(),
-            documentUrl: org.document || org.document_url || '#',
-            // Ensure it matches 'pending', 'approved', or 'rejected'
-            decision: (org.status || 'pending').toLowerCase(), 
-            icon: 'building', 
-            blob: 'blue'      
-          }))
-          
-          setOrganizers(formattedOrganizers)
-        } else {
-          console.error("Failed to fetch organizers. Status:", response.status)
-          // Fallback to mock data if endpoint fails so you can still test the UI
-          setOrganizers([
-            { id: 1, name: "Mock Organizer", email: "mock@test.com", city: "Algiers", type: "Company", submittedOn: "Today", decision: "pending", icon: "building", blob: "blue", documentUrl: "#" }
-          ])
-        }
-      } catch (error) {
-        console.error("Network error fetching organizers:", error)
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    fetchOrganizers()
-  }, [])
+  let cancelled = false
+  const statusMap = { PENDING: 'pending', APPROVED: 'approved', REJECTED: 'rejected' }
+  http('/api/auth/organizers/')
+    .then((data) => {
+      if (cancelled) return
+      const list = Array.isArray(data) ? data : data.results || []
+      setOrganizers(list.map((org) => ({
+        id: org.id,
+        name: org.organization_name || org.email,
+        type: org.organization_type || '',
+        city: org.city || '',
+        email: org.email,
+        submittedOn: new Date(org.date_joined).toLocaleDateString(),
+        documentUrl: '#',
+        decision: statusMap[org.verification_status] || 'pending',
+        icon: 'building',
+        blob: 'blue',
+      })))
+    })
+    .catch((e) => { if (!cancelled) setLoadError(e.message) })
+    .finally(() => { if (!cancelled) setIsLoading(false) })
+  return () => { cancelled = true }
+}, [])
 
   useEffect(() => {
     const sectionIds = NAV_ITEMS.map((item) => item.id)
@@ -192,31 +169,14 @@ export default function AdminLayout() {
     ])
   }
 
-  // 2. REAL APPROVE FUNCTION (Using your exact urls.py path)
   const handleApproveOrganizer = async (organizer) => {
-    const token = localStorage.getItem('access_token')
-    
     try {
-      // ⚠️ Notice the /validate/ at the end instead of /approve/
-      const response = await fetch(`http://localhost/api/admin/moderation/organizers/${organizer.id}/validate/`, {
-        method: 'POST',
-        headers: { 
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      })
-
-      if (response.ok) {
-        setOrganizers((current) => current.map((item) => 
-          item.id === organizer.id ? { ...item, decision: 'approved' } : item
-        ))
-        addActivity(`${organizer.name} was verified.`, 'medal', 'mint')
-        alert(`Success! ${organizer.name} approved. Check RabbitMQ!`)
-      } else {
-        alert("Backend failed to approve. Check your admin-service logs.")
-      }
-    } catch (error) {
-      console.error("Error approving:", error)
+      await http(`/api/admin/moderation/organizers/${organizer.id}/validate/`, { method: 'POST' })
+      setOrganizers((current) => current.map((item) =>
+        item.id === organizer.id ? { ...item, decision: 'approved' } : item))
+      addActivity(`${organizer.name} was verified.`, 'medal', 'mint')
+    } catch (e) {
+      setLoadError(e.message)
     }
   }
 
@@ -236,35 +196,15 @@ export default function AdminLayout() {
     if (!rejectTarget || !rejectReason.trim()) return
     const { item, kind } = rejectTarget
     
-    if (kind === 'organizer') {
-      const token = localStorage.getItem('access_token')
       try {
-        // ⚠️ Notice the /reject/ at the end
-        const response = await fetch(`http://localhost/api/admin/moderation/organizers/${item.id}/reject/`, {
-          method: 'POST',
-          headers: { 
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ reason: rejectReason.trim() })
-        })
-
-        if (response.ok) {
-          setOrganizers((current) => current.map((entry) => 
-            entry.id === item.id ? { ...entry, decision: 'rejected' } : entry
-          ))
-          addActivity(`${item.name} verification was rejected.`, 'medal', 'mint')
-        } else {
-          alert("Backend failed to reject. Check your admin-service logs.")
-        }
-      } catch (error) {
-        console.error("Error rejecting:", error)
-      }
-    } else {
-      // Publication reject (still mock for now)
-      const updated = await api.rejectPublication(item.id, rejectReason.trim())
-      setPublications((current) => current.map((entry) => (entry.id === updated.id ? updated : entry)))
-      addActivity(`${item.title} was rejected.`, 'book', 'blue')
+        await http(`/api/admin/moderation/organizers/${item.id}/reject/`, {
+          method: 'POST', body: { reason: rejectReason.trim() },
+      })
+      setOrganizers((current) => current.map((entry) =>
+        entry.id === item.id ? { ...entry, decision: 'rejected' } : entry))
+      addActivity(`${item.name} verification was rejected.`, 'medal', 'mint')
+    } catch (e) {
+      setLoadError(e.message)
     }
     
     setRejectTarget(null)
@@ -367,7 +307,7 @@ export default function AdminLayout() {
             onVerifyOrganizers={() => goToSection('verify-organizers')}
             onReviewPublications={() => goToSection('review-publications')}
           />
-
+          {loadError ? <p role="alert" style={{ color: 'crimson', padding: '1rem' }}>{loadError}</p> : null}
           {isLoading ? (
              <div style={{ padding: '2rem', textAlign: 'center' }}>Loading real organizers...</div>
           ) : (

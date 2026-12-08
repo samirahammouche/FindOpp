@@ -1,5 +1,5 @@
 // Calls to the team's Auth service (login and password belong to it).
-// Expected: POST /api/auth/change-password/  {"old_password", "new_password"}  (Authorization: Bearer <JWT>)
+// Expected: POST /api/auth/password/change/  {"old_password", "new_password"}  (Authorization: Bearer <JWT>)
 import { getToken } from "../auth/token";
 
 export class AuthServiceError extends Error {
@@ -12,7 +12,7 @@ export class AuthServiceError extends Error {
 export async function changePassword(oldPassword, newPassword) {
   let response;
   try {
-    response = await fetch("/api/auth/change-password/", {
+    response = await fetch("/api/auth/password/change/", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: `Bearer ${getToken()}` },
       body: JSON.stringify({ old_password: oldPassword, new_password: newPassword }),
