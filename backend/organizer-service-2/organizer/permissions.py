@@ -10,7 +10,7 @@ class IsOrganizer(permissions.BasePermission):
     def has_permission(self, request, view):
         user = request.user
         role = getattr(user, "role", "")
-        return bool(user and user.is_authenticated and role.upper() == "ORGANIZER")
+        return bool(user and user.is_authenticated and role.upper() in ("ORGANIZER", "ADMIN"))
 
 
 class IsInternalService(permissions.BasePermission):

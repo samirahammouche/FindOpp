@@ -11,8 +11,9 @@ def get_role(user):
 
 class IsOrganizer(BasePermission):
     def has_permission(self, request, view):
+        # l'administrateur peut aussi creer et gerer ses publications
         return bool(request.user and request.user.is_authenticated
-                    and get_role(request.user) == 'ORGANIZER')
+                    and get_role(request.user) in ('ORGANIZER', 'ADMIN'))
 
 
 class IsAdminRole(BasePermission):
