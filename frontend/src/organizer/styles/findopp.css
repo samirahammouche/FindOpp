@@ -513,3 +513,21 @@
 .btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
 .upload .field__error { display: block; }
 details.setting__panel > summary { width: fit-content; }
+
+
+/* ---------- readability fixes + sidebar actions (added) ---------- */
+/* `.organizer-root a` made every link blue, even on blue buttons / the dark sidebar: restore the intended colours. */
+.organizer-root a.btn--primary,
+.organizer-root a.btn--sidebar { color: var(--white); }
+.organizer-root a.btn--lavender { color: var(--navy); }
+.organizer-root a.nav-item { color: rgba(255, 255, 255, .92); }
+.organizer-root a.nav-item.is-active { color: var(--white); }
+.organizer-root a.tab { color: var(--ink-2); }
+.organizer-root a.tab.is-active { color: var(--white); }
+
+.sidebar__actions { display: grid; gap: 6px; }
+.sidebar__action { display: flex; align-items: center; width: 100%; padding: 10px 12px; border-radius: 14px; border: 0;
+                   background: transparent; font: inherit; font-weight: 600; font-size: 14.5px; cursor: pointer;
+                   color: rgba(255, 255, 255, .92); text-align: left; }
+.organizer-root a.sidebar__action { color: rgba(255, 255, 255, .92); }
+.sidebar__action:hover { background: var(--navy-2); text-decoration: none; }

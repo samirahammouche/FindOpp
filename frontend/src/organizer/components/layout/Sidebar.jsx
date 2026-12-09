@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
-import { BASE_PATH } from "../../config";
+import { clearToken } from "../../auth/token";
+import { BASE_PATH, LOGIN_URL } from "../../config";
 import { useOrganizer } from "../../context/OrganizerContext";
 import { media } from "../../utils/format";
 import Doodle from "../ui/Doodle";
@@ -21,8 +22,19 @@ export default function Sidebar() {
       active: pathname.startsWith(`${BASE_PATH}/publications/new`),
     },
     { to: `${BASE_PATH}/profile`, icon: "cap", color: "lavender", label: "Profile", active: pathname.startsWith(`${BASE_PATH}/profile`) },
-    { to: `${BASE_PATH}/profile#settings`, icon: "puzzle", color: "pink", label: "Settings", active: false },
+    { to: `${BASE_PATH}/settings`, icon: "puzzle", color: "pink", label: "Settings", active: pathname.startsWith(`${BASE_PATH}/settings`) },
   ];
+
+  // Log out: forget the organizer token AND the session of the main app, then go to the sign-in page.
+  function logout() {
+    clearToken();
+    try {
+      [localStorage, sessionStorage].forEach((store) => ["access", "refresh", "user"].forEach((key) => store.removeItem(key)));
+    } catch {
+      /* storage blocked: nothing to clear */
+    }
+    window.location.assign(LOGIN_URL);
+  }
 
   return (
     <aside className="sidebar" id="sidebar">
@@ -40,6 +52,10 @@ export default function Sidebar() {
       </nav>
 
       <div className="sidebar__footer">
+        <div className="sidebar__actions">
+          <a href="/" className="sidebar__action">← Back to home page</a>
+          <button type="button" className="sidebar__action" onClick={logout}>Log out</button>
+        </div>
         <div className="org-chip">
           <span className="org-chip__logo">
             {organization?.logo_url ? <img src={media(organization.logo_url)} alt="" /> : <Doodle name="globe" color="pink" size={36} />}

@@ -29,9 +29,6 @@ export default function Topbar({ menuOpen, onToggleMenu }) {
         <Doodle name="book" color="blue" size={30} />
         <input type="search" placeholder="Search publications…" aria-label="Search publications" value={search} onChange={(e) => setSearch(e.target.value)} />
       </form>
-      <Link to={`${BASE_PATH}/profile#settings`} className="topbar__bell" title="Notifications">
-        <Doodle name="bell" color="blue" size={34} />
-      </Link>
     </header>
   );
 }

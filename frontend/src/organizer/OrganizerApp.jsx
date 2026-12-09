@@ -1,7 +1,6 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import AuthGate from "./auth/AuthGate";
 import Layout from "./components/layout/Layout";
-import { BASE_PATH } from "./config";
 import { ToastProvider } from "./context/ToastContext";
 import "./styles/findopp.css";
 import MyPublications from "./pages/MyPublications";
@@ -9,6 +8,7 @@ import NotFound from "./pages/NotFound";
 import Overview from "./pages/Overview";
 import Profile from "./pages/Profile";
 import ProfileEdit from "./pages/ProfileEdit";
+import Settings from "./pages/Settings";
 import PublicationForm from "./pages/PublicationForm";
 
 /**
@@ -30,7 +30,7 @@ export default function OrganizerApp() {
             <Route path="publications/:id/edit" element={<PublicationForm />} />
             <Route path="profile" element={<Profile />} />
             <Route path="profile/edit" element={<ProfileEdit />} />
-            <Route path="settings" element={<Navigate to={`${BASE_PATH}/profile#settings`} replace />} />
+            <Route path="settings" element={<Settings />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
