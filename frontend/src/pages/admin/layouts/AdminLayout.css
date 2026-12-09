@@ -187,3 +187,74 @@
   background: var(--navy);
   color: var(--white);
 }
+
+
+/* the sidebar stays in place while the page scrolls (the rule above made it follow the page) */
+.admin-sidebar {
+  position: fixed;
+  height: 100vh;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+
+/* ---------- sidebar like the organizer's: fixed, not scrollable, bigger text, footer at the bottom ---------- */
+.admin-sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  height: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 20px 20px;
+  box-sizing: border-box;
+}
+
+.sidebar-nav {
+  display: grid;
+  gap: 6px;
+  margin-top: 132px;
+}
+
+.sidebar-nav__item {
+  position: relative;
+  top: auto !important;
+  left: auto;
+  width: 100%;
+  height: 52px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+}
+
+.sidebar-footer .sidebar-signout {
+  position: static;
+  width: 100%;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sidebar-footer .sidebar-profile {
+  position: static;
+  margin-top: 6px;
+}
+
+/* short screens: slightly smaller items so that everything fits without scrolling */
+@media (max-height: 820px) {
+  .sidebar-nav { margin-top: 124px; gap: 2px; }
+  .sidebar-nav__item { height: 44px; }
+  .sidebar-footer .sidebar-signout { height: 42px; }
+}

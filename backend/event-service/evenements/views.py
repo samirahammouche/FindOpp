@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import Categorie, Evenement, StatutEvenement
-from .permissions import IsAdminRole, IsOrganizer, IsOwner
+from .permissions import IsAdminRole, IsOrganizer, IsOwner, get_role
 from .serializers import (CategorieSerializer, EvenementSerializer,
                           EvenementWriteSerializer)
 
@@ -136,7 +136,11 @@ class SoumettreView(APIView):
             return Response({'detail': 'La date limite est depassee.'},
                             status=status.HTTP_400_BAD_REQUEST)
 
-        evenement.statut = StatutEvenement.EN_ATTENTE
+        # un administrateur n'a pas besoin de moderation : publication directe
+        if get_role(request.user) == 'ADMIN':
+            evenement.statut = StatutEvenement.APPROUVEE
+        else:
+            evenement.statut = StatutEvenement.EN_ATTENTE
         evenement.save(update_fields=['statut'])
         return Response(EvenementSerializer(evenement).data)
 
