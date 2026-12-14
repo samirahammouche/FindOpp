@@ -531,3 +531,17 @@ details.setting__panel > summary { width: fit-content; }
                    color: rgba(255, 255, 255, .92); text-align: left; }
 .organizer-root a.sidebar__action { color: rgba(255, 255, 255, .92); }
 .sidebar__action:hover { background: var(--navy-2); text-decoration: none; }
+
+/* `.organizer-root button { color: inherit }` was stronger than the button classes: dark text on blue buttons. */
+.organizer-root .btn--primary { color: var(--white); }
+.organizer-root .btn--lavender { color: var(--navy); }
+.organizer-root .btn--white,
+.organizer-root .btn--ghost { color: var(--blue); }
+.organizer-root .btn--sidebar { color: var(--white); }
+.organizer-root .sidebar__action { color: rgba(255, 255, 255, .92); }
+.organizer-root a.page-btn.is-active { color: var(--white); }
+
+/* The admin page also has a `.chart-card` with `height: 320px`: it was applied here too and cut the white card.
+   Here the card takes the height of its chart (dates included) and a little more room below. */
+.organizer-root .chart-card { height: auto !important; min-height: 0; position: static; padding: 26px 28px 56px !important; overflow: visible; }
+.organizer-root .chart { display: block; }

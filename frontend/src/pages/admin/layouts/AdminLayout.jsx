@@ -299,25 +299,31 @@ useEffect(() => { loadPublications() }, [])
                 goToSection(item.id)
               }}
             >
-              <IconBlob icon={item.icon} color={item.blob} size={25} iconSize={14} onDark />
+              <IconBlob icon={item.icon} color={item.blob} size={30} iconSize={16} onDark />
               <span className="sidebar-nav__label">{item.label}</span>
             </a>
           ))}
         </nav>
 
-        <div className="sidebar-profile">
-          <span className="sidebar-avatar" aria-hidden="true">
-             {user.name[0].toUpperCase()}
-          </span>
-          <div className="sidebar-profile__text">
-          <strong>{user.name}</strong>
-          <span>{user.role}</span>
-        </div>
-        </div>
+        <div className="sidebar-footer">
+          <a href="/organizer/publications/new" className="sidebar-signout">
+            Create a publication
+          </a>
 
-        <button type="button" className="sidebar-signout" onClick={signOut}>
-          Sign out
-        </button>
+          <button type="button" className="sidebar-signout" onClick={signOut}>
+            Sign out
+          </button>
+
+          <div className="sidebar-profile">
+            <span className="sidebar-avatar" aria-hidden="true">
+               {user.name[0].toUpperCase()}
+            </span>
+            <div className="sidebar-profile__text">
+            <strong>{user.name}</strong>
+            <span>{user.role}</span>
+          </div>
+          </div>
+        </div>
       </aside>
 
       <div className="admin-content">
