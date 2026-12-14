@@ -165,7 +165,7 @@ export default function PublicationEditor({ publication }) {
           </Field>
         </div>
 
-        <PublicationPreview values={values} coverUrl={coverUrl} organization={organization} flash={flash} />
+        <PublicationPreview values={values} coverUrl={coverUrl} organization={organization} flash={flash} publication={publication} />
       </div>
 
       <div className="form-actions">
