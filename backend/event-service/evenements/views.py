@@ -116,10 +116,14 @@ class MonEvenementDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def update(self, request, *args, **kwargs):
         evenement = self.get_object()
-        if evenement.statut not in STATUTS_MODIFIABLES:
-            return reponse_conflit(
-                'Modification impossible: en attente ou deja approuve.')
-        return super().update(request, *args, **kwargs)
+        etait_approuve = evenement.statut == StatutEvenement.APPROUVEE
+        response = super().update(request, *args, **kwargs)
+        if etait_approuve:
+            # un evenement approuve puis modifie repasse en moderation
+            evenement.refresh_from_db()
+            evenement.statut = StatutEvenement.EN_ATTENTE
+            evenement.save(update_fields=['statut'])
+        return response
 
 
 class SoumettreView(APIView):
